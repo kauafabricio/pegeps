@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { CheckCircleIcon, LockClosedIcon, LockOpenIcon } from '@heroicons/react/24/solid';
 import type { ModuleWithStatus } from '@pegeps/domain';
 import { ModuleStatus } from '@pegeps/domain';
 import Link from 'next/link';
@@ -24,11 +25,17 @@ const statusLabel: Record<ModuleStatus, string> = {
   [ModuleStatus.Bloqueado]: 'Bloqueado',
 };
 
-const statusIcon: Record<ModuleStatus, string> = {
-  [ModuleStatus.Concluido]: '✅',
-  [ModuleStatus.Desbloqueado]: '🔓',
-  [ModuleStatus.Bloqueado]: '🔒',
-};
+function renderStatusIcon(status: ModuleStatus) {
+  switch (status) {
+    case ModuleStatus.Concluido:
+      return <CheckCircleIcon className="w-5 h-5 text-brand-green" aria-hidden="true" />;
+    case ModuleStatus.Desbloqueado:
+      return <LockOpenIcon className="w-5 h-5 text-brand-700" aria-hidden="true" />;
+    case ModuleStatus.Bloqueado:
+    default:
+      return <LockClosedIcon className="w-5 h-5 text-gray-500" aria-hidden="true" />;
+  }
+}
 
 export function TrailGraph({ modules }: TrailGraphProps) {
   return (
@@ -49,16 +56,16 @@ export function TrailGraph({ modules }: TrailGraphProps) {
           {/* Node circle */}
           <div
             className={cn(
-              'relative z-10 w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0 mt-4',
+              'relative z-10 w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-4',
               mod.status === ModuleStatus.Concluido
                 ? 'bg-brand-100'
                 : mod.status === ModuleStatus.Desbloqueado
                   ? 'bg-indigo-50 ring-2 ring-brand-500'
                   : 'bg-gray-100',
             )}
-            aria-hidden
+            aria-hidden="true"
           >
-            {statusIcon[mod.status as ModuleStatus]}
+            {renderStatusIcon(mod.status as ModuleStatus)}
           </div>
 
           {/* Card */}

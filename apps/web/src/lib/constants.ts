@@ -1,3 +1,14 @@
+import type { ComponentType, SVGProps } from 'react';
+import {
+  BookmarkIcon,
+  BookmarkSquareIcon,
+  BookOpenIcon,
+  DocumentTextIcon,
+  FilmIcon,
+  MicrophoneIcon,
+  WrenchScrewdriverIcon,
+} from '@heroicons/react/24/solid';
+
 export const STARTUP_STAGE_LABELS: Record<string, string> = {
   ideacao: 'Ideação',
   validacao: 'Validação',
@@ -18,11 +29,15 @@ export const MODULE_STATUS_LABELS: Record<string, string> = {
   bloqueado: 'Bloqueado',
 };
 
-export const MATERIAL_TYPE_ICONS: Record<string, string> = {
-  video: '🎬',
-  article: '📄',
-  book: '📚',
-  reading: '📖',
-  platform: '🛠️',
-  podcast: '🎙️',
+type SolidIconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+
+export const MATERIAL_TYPE_ICONS: Record<string, SolidIconComponent> = {
+  video: FilmIcon,
+  article: DocumentTextIcon,
+  book: BookmarkSquareIcon,
+  reading: BookOpenIcon,
+  platform: WrenchScrewdriverIcon,
+  podcast: MicrophoneIcon,
 };
+
+export const DEFAULT_MATERIAL_TYPE_ICON: SolidIconComponent = BookmarkIcon;

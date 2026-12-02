@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
+import { stripEmojis } from '@/lib/utils';
 
 export default function TrilhaPage() {
   const { data, isLoading, error } = useActiveTrail();
@@ -42,7 +43,7 @@ export default function TrilhaPage() {
             Trilha de conhecimento
           </h1>
           <p className="text-sm text-gray-600 max-w-2xl">
-            {data.trail.description ||
+            {(data.trail.description && stripEmojis(data.trail.description)) ||
               'Explore os tópicos essenciais de gestão de projetos no seu ritmo. Se preferir, monte uma trilha sob medida para o seu momento atual.'}
           </p>
         </div>

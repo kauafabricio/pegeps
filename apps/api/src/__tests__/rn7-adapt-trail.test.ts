@@ -14,6 +14,7 @@ import {
   DEFAULT_MODULE_JUSTIFICATIVA,
   MAX_JUSTIFICATIVA_LENGTH,
   sanitizeModuleJustificativa,
+  stripEmojis,
   type TrailAdapterAI,
 } from '../services/AiService.js';
 import { TrailService } from '../services/TrailService.js';
@@ -131,13 +132,13 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
 
   it('cria trilha customizada fixa com 5 módulos e justificativa por módulo, preserva concluídos e aplica cooldown de 15 dias', async () => {
     const justificativaMod2 =
-      'Você quer organizar entregas com o time, então Scrum te dá ritmo rápido. 🚀';
+      'Você quer organizar entregas com o time, então Scrum te dá ritmo rápido.';
     const validAi: TrailAdapterAI = {
       adaptTrail: vi.fn().mockResolvedValue({
         title: 'Trilha Focada em Metodologias',
         description: 'Sequência adaptada para o momento atual da startup.',
         modules: [
-          { moduleId: mod2Id, justificativa: justificativaMod2 },
+          { moduleId: mod2Id, justificativa: `${justificativaMod2} \u{1F680}` },
           { moduleId: mod4Id, justificativa: 'Ajustar rituais ajuda seu time pequeno.' },
           { moduleId: mod3Id, justificativa: 'Priorizar backlog evita retrabalho.' },
           { moduleId: mod5Id, justificativa: 'Métricas mostram se o produto tracionou.' },
@@ -213,6 +214,7 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
       const truncated = sanitizeModuleJustificativa('a'.repeat(250), mod2Id);
       expect(truncated.length).toBeLessThanOrEqual(MAX_JUSTIFICATIVA_LENGTH);
       expect(sanitizeModuleJustificativa(null, mod2Id)).toBe(DEFAULT_MODULE_JUSTIFICATIVA);
+      expect(stripEmojis('Foco em MVP \u{1F680} \u2728!')).toBe('Foco em MVP!');
     } finally {
       errorSpy.mockRestore();
     }

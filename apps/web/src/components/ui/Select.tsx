@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import { useId } from 'react';
 import { forwardRef, type SelectHTMLAttributes } from 'react';
 
@@ -46,7 +47,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       </select>
       {error && (
         <p id={errorId} role="alert" className="text-xs text-red-600 flex items-center gap-1">
-          <span aria-hidden>⚠</span> {error}
+          <ExclamationTriangleIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {error}
         </p>
       )}
     </div>

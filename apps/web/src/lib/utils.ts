@@ -31,3 +31,11 @@ export function getInitials(name?: string): string {
     .join('')
     .toUpperCase();
 }
+
+export function stripEmojis(text: string): string {
+  return text
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([.,!?;:])/g, '$1')
+    .trim();
+}

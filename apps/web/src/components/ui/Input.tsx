@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import { forwardRef, type InputHTMLAttributes, useId } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -60,7 +61,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       )}
       {error && (
         <p id={errorId} role="alert" className="text-xs text-red-600 flex items-center gap-1">
-          <span aria-hidden>⚠</span> {error}
+          <ExclamationTriangleIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {error}
         </p>
       )}
     </div>

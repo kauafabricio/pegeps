@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { cn } from '@/lib/utils';
+import { LightBulbIcon } from '@heroicons/react/24/solid';
+import { cn, stripEmojis } from '@/lib/utils';
 
 interface ModuloJustificativaProps {
   justificativa?: string | null;
@@ -20,7 +21,7 @@ export function ModuloJustificativa({
   onOpenChange,
   className,
 }: ModuloJustificativaProps) {
-  const text = justificativa?.trim();
+  const text = justificativa ? stripEmojis(justificativa) : '';
   const [isPinned, setIsPinned] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,7 +108,7 @@ export function ModuloJustificativa({
             : 'bg-white/90 border-brand-200 text-brand-text hover:bg-peach hover:border-brand-300',
         )}
       >
-        <span aria-hidden="true">💡</span>
+        <LightBulbIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
       </button>
 
       {isOpen && (
@@ -128,7 +129,7 @@ export function ModuloJustificativa({
           >
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700">
-                <span aria-hidden="true">💡</span>
+                <LightBulbIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 Por que este módulo?
               </span>
               <button

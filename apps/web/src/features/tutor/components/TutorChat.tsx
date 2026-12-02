@@ -2,16 +2,17 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { StarIcon } from '@heroicons/react/24/solid';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { MATERIAL_TYPE_ICONS } from '@/lib/constants';
+import { DEFAULT_MATERIAL_TYPE_ICON, MATERIAL_TYPE_ICONS } from '@/lib/constants';
 import {
   tutorService,
   type TutorMaterial,
   type TutorOptionButton,
   type TutorStepResponse,
 } from '../services/tutor.service';
-import { extractErrorMessage } from '@/lib/utils';
+import { extractErrorMessage, stripEmojis } from '@/lib/utils';
 
 interface ChatMessage {
   id: string;
@@ -172,7 +173,7 @@ export function TutorChat({ onGoToAssessment, onActiveModuleChange }: TutorChatP
                 <div className="flex-1 max-w-2xl">
                   <p className="text-xs font-bold text-brand-700 mb-1">Tom</p>
                   <div className="bg-cream border border-brand-100 rounded-2xl px-4 py-3 text-sm text-brand-text leading-relaxed">
-                    {msg.text}
+                    {stripEmojis(msg.text)}
                   </div>
 
                   {/* Material Cards */}
@@ -181,29 +182,33 @@ export function TutorChat({ onGoToAssessment, onActiveModuleChange }: TutorChatP
                       className="mt-3 grid gap-2.5 sm:grid-cols-2"
                       aria-label="Materiais recomendados"
                     >
-                      {msg.materials.map((mat, i) => (
-                        <li key={mat.id ?? i}>
-                          <a
-                            href={mat.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block rounded-2xl border border-brand-200 bg-peach/60 hover:bg-peach p-3.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
-                            aria-label={`${MATERIAL_TYPE_LABELS[mat.type] ?? mat.type}: ${mat.title}${mat.author ? `, por ${mat.author}` : ''} (abre em nova aba)`}
-                          >
-                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-brand-700 uppercase mb-1">
-                              <span aria-hidden>{MATERIAL_TYPE_ICONS[mat.type] ?? '📌'}</span>
-                              <span>{MATERIAL_TYPE_LABELS[mat.type] ?? mat.type}</span>
-                              <span className="ml-auto" aria-hidden>↗</span>
-                            </div>
-                            <p className="text-sm font-bold text-brand-text leading-snug">
-                              {mat.title}
-                            </p>
-                            {mat.author && (
-                              <p className="text-xs text-gray-600 mt-0.5">{mat.author}</p>
-                            )}
-                          </a>
-                        </li>
-                      ))}
+                      {msg.materials.map((mat, i) => {
+                        const MaterialIcon =
+                          MATERIAL_TYPE_ICONS[mat.type] ?? DEFAULT_MATERIAL_TYPE_ICON;
+                        return (
+                          <li key={mat.id ?? i}>
+                            <a
+                              href={mat.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block rounded-2xl border border-brand-200 bg-peach/60 hover:bg-peach p-3.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+                              aria-label={`${MATERIAL_TYPE_LABELS[mat.type] ?? mat.type}: ${mat.title}${mat.author ? `, por ${mat.author}` : ''} (abre em nova aba)`}
+                            >
+                              <div className="flex items-center gap-1.5 text-[11px] font-bold text-brand-700 uppercase mb-1">
+                                <MaterialIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>{MATERIAL_TYPE_LABELS[mat.type] ?? mat.type}</span>
+                                <span className="ml-auto" aria-hidden>↗</span>
+                              </div>
+                              <p className="text-sm font-bold text-brand-text leading-snug">
+                                {mat.title}
+                              </p>
+                              {mat.author && (
+                                <p className="text-xs text-gray-600 mt-0.5">{mat.author}</p>
+                              )}
+                            </a>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -238,7 +243,9 @@ export function TutorChat({ onGoToAssessment, onActiveModuleChange }: TutorChatP
                 isLoading={isLoading}
                 onClick={() => handleButton(btn)}
               >
-                {btn.recommended && <span aria-hidden>⭐</span>}
+                {btn.recommended && (
+                  <StarIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                )}
                 {btn.label}
               </Button>
             ))}

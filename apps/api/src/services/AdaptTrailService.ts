@@ -11,7 +11,7 @@ import type { ProgressRepository } from '../repositories/ProgressRepository.js';
 import type { TrailAdaptationRepository } from '../repositories/TrailAdaptationRepository.js';
 import type { TrailEntity, TrailRepository } from '../repositories/TrailRepository.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
-import { sanitizeModuleJustificativa, type TrailAdapterAI } from './AiService.js';
+import { sanitizeModuleJustificativa, stripEmojis, type TrailAdapterAI } from './AiService.js';
 
 export interface AdaptStatusOutput {
   canAdapt: boolean;
@@ -159,8 +159,10 @@ export class AdaptTrailService {
       }
 
       aiResult = {
-        title: parsed.title,
-        description: parsed.description,
+        title: stripEmojis(parsed.title) || 'Trilha personalizada',
+        description:
+          stripEmojis(parsed.description) ||
+          'Sequência de módulos adaptada para o seu momento atual.',
         modules: validatedModules,
       };
     } catch (err) {

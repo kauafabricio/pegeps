@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { CheckCircleIcon, ClockIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { adaptService } from '@/features/adapt/services/adapt.service';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { DialogModal } from '@/components/ui/Dialog';
 import { SkeletonCard } from '@/components/ui/Skeleton';
-import { extractErrorMessage, formatDate } from '@/lib/utils';
+import { extractErrorMessage, formatDate, stripEmojis } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const MIN_CONTEXT = 20;
@@ -35,7 +36,7 @@ export default function AdaptarTrilhaPage() {
       queryClient.invalidateQueries({ queryKey: ['active-trail'] });
       queryClient.invalidateQueries({ queryKey: ['adapt-status'] });
       queryClient.invalidateQueries({ queryKey: ['assessments'] });
-      toast.success(`Trilha "${res.trail.title}" criada com sucesso!`);
+      toast.success(`Trilha "${stripEmojis(res.trail.title)}" criada com sucesso!`);
       router.push('/trilha');
     },
     onError: (err) => setAiError(extractErrorMessage(err)),
@@ -142,7 +143,10 @@ export default function AdaptarTrilhaPage() {
           <Card className="p-6 sm:p-8 border border-brand-100 flex flex-col justify-between">
             <div>
               <div className="mb-4">
-                <Badge variant="orange">✨ Gratuito com IA</Badge>
+                <Badge variant="orange">
+                  <SparklesIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Gratuito com IA
+                </Badge>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-black text-brand-text leading-snug mb-2">
@@ -157,20 +161,23 @@ export default function AdaptarTrilhaPage() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 text-sm text-brand-accent mb-4"
+                  className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 text-sm text-brand-accent mb-4 flex items-start gap-2"
                 >
-                  ⏳ Você já adaptou sua trilha gratuitamente nos últimos {status?.cooldownDays ?? 15} dias.
-                  {nextDate ? (
-                    <>
-                      {' '}
-                      Nova adaptação disponível em <strong>{nextDate}</strong>.
-                    </>
-                  ) : (
-                    <>
-                      {' '}
-                      Faltam <strong>{status?.daysRemaining} dia(s)</strong> para liberar.
-                    </>
-                  )}
+                  <ClockIcon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Você já adaptou sua trilha gratuitamente nos últimos {status?.cooldownDays ?? 15} dias.
+                    {nextDate ? (
+                      <>
+                        {' '}
+                        Nova adaptação disponível em <strong>{nextDate}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        {' '}
+                        Faltam <strong>{status?.daysRemaining} dia(s)</strong> para liberar.
+                      </>
+                    )}
+                  </span>
                 </div>
               )}
 
@@ -241,7 +248,12 @@ export default function AdaptarTrilhaPage() {
       <DialogModal
         open={specialistDialogOpen}
         onClose={() => setSpecialistDialogOpen(false)}
-        title="Solicitação enviada! 🎉"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <span>Solicitação enviada!</span>
+            <CheckCircleIcon className="w-5 h-5 text-brand-green shrink-0" aria-hidden="true" />
+          </span>
+        }
         description="Recebemos seu pedido de consultoria com especialista."
       >
         <div className="flex flex-col gap-4">

@@ -10,16 +10,16 @@ interface SidebarProps {
 
 function getSidebarIcon(icon: string, active?: boolean) {
   switch (icon) {
-    case '🗺️':
+    case 'visao-geral':
       return <Icon name="visao-geral" size={18} />;
-    case '💬':
+    case 'tutor':
       return <Icon name="tutor" size={18} />;
-    case '📝':
+    case 'avaliacoes':
       return <Icon name={active ? 'info-orange' : 'info-gray'} size={18} />;
-    case '👤':
+    case 'perfil':
       return <Icon name="circle" size={18} />;
     default:
-      return <span aria-hidden className="text-base">{icon}</span>;
+      return null;
   }
 }
 

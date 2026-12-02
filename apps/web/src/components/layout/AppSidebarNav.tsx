@@ -2,15 +2,37 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import {
+  ChatBubbleLeftRightIcon,
+  ClipboardDocumentListIcon,
+  MapIcon,
+  UserIcon,
+} from '@heroicons/react/24/solid';
 import { Sidebar } from './Sidebar';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { href: '/trilha', label: 'Visão geral', icon: '🗺️' },
-  { href: '/tutor', label: 'Tutor Tom', icon: '💬' },
-  { href: '/avaliacoes', label: 'Avaliações', icon: '📝' },
-  { href: '/perfil', label: 'Editar perfil', icon: '👤' },
+  { href: '/trilha', label: 'Visão geral', icon: 'visao-geral' },
+  { href: '/tutor', label: 'Tutor Tom', icon: 'tutor' },
+  { href: '/avaliacoes', label: 'Avaliações', icon: 'avaliacoes' },
+  { href: '/perfil', label: 'Editar perfil', icon: 'perfil' },
 ];
+
+function renderMobileNavIcon(icon: string) {
+  const iconClass = 'w-4 h-4 shrink-0';
+  switch (icon) {
+    case 'visao-geral':
+      return <MapIcon className={iconClass} aria-hidden="true" />;
+    case 'tutor':
+      return <ChatBubbleLeftRightIcon className={iconClass} aria-hidden="true" />;
+    case 'avaliacoes':
+      return <ClipboardDocumentListIcon className={iconClass} aria-hidden="true" />;
+    case 'perfil':
+      return <UserIcon className={iconClass} aria-hidden="true" />;
+    default:
+      return null;
+  }
+}
 
 function isRouteActive(pathname: string, href: string) {
   if (href === '/trilha' && pathname.startsWith('/adaptar-trilha')) return true;
@@ -47,7 +69,7 @@ export function AppMobileNav() {
             )}
             aria-current={active ? 'page' : undefined}
           >
-            <span aria-hidden>{item.icon}</span>
+            <span aria-hidden="true">{renderMobileNavIcon(item.icon)}</span>
             {item.label}
           </Link>
         );

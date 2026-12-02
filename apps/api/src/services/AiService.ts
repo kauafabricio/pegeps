@@ -40,6 +40,14 @@ const rawAiTrailResponseSchema = z.object({
   modules: z.array(rawAiModuleSchema).min(1),
 });
 
+export function stripEmojis(text: string): string {
+  return text
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([.,!?;:])/g, '$1')
+    .trim();
+}
+
 function truncateUtf16Safe(text: string, maxLength: number): string {
   const chars = Array.from(text);
   let result = '';
@@ -64,7 +72,7 @@ export function sanitizeModuleJustificativa(raw: unknown, moduleId: string): str
     return DEFAULT_MODULE_JUSTIFICATIVA;
   }
 
-  const normalized = raw.trim().replace(/\s+/g, ' ');
+  const normalized = stripEmojis(raw.trim().replace(/\s+/g, ' '));
   if (!normalized) {
     console.error('[AiService] Justificativa vazia retornada pela IA para módulo:', {
       moduleId,
@@ -113,8 +121,10 @@ export class GeminiTrailAdapterAI implements TrailAdapterAI {
       }
 
       return {
-        title: parsed.title,
-        description: parsed.description,
+        title: stripEmojis(parsed.title) || 'Trilha personalizada',
+        description:
+          stripEmojis(parsed.description) ||
+          'Sequência de módulos adaptada para o seu momento atual.',
         modules,
       };
     });
@@ -152,7 +162,8 @@ export class GeminiTrailAdapterAI implements TrailAdapterAI {
       `2. Em "modules", inclua TODOS os ${remainingModules.length} módulos listados em "Módulos disponíveis", sem omitir e sem repetir nenhum ID, ordenados do mais urgente/relevante para o contexto do usuário até o último (a trilha completa no grafo sempre possui ${TRAIL_MODULES_COUNT} módulos fixos).`,
       '3. Escreva "title" (até 80 chars) e "description" (até 250 chars) em português do Brasil, de forma clara e motivadora.',
       '4. Para cada item em "modules", escreva "justificativa" com no máximo 200 caracteres, em 1 a 2 frases, com tom claro, descontraído e sem jargão, personalizada para o contexto e perfil do usuário (nada genérico).',
-      '   Exemplo de tom: "Você quer migrar para dados, então começar por SQL te dá a base certa. 🚀"',
+      '   Exemplo de tom: "Você quer migrar para dados, então começar por SQL te dá a base certa."',
+      '5. NÃO use emojis, emoticons ou símbolos decorativos em nenhum campo ("title", "description" ou "justificativa"). Escreva apenas texto puro.',
     ].join('\n');
   }
 }
