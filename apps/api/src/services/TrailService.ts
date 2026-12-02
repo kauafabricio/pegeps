@@ -1,10 +1,33 @@
-import type { ModuleWithStatus } from '../domain/index.js';
-import { deriveModulesWithStatus } from '../domain/trail-status.js';
+import { TRAIL_MODULES_COUNT, type ModuleWithStatus } from '../domain/index.js';
+import { deriveModulesWithStatus, normalizeTrailModuleIds } from '../domain/trail-status.js';
 import { NotFoundError } from '../errors/AppError.js';
 import type { ModuleEntity, ModuleRepository } from '../repositories/ModuleRepository.js';
 import type { ProgressRepository } from '../repositories/ProgressRepository.js';
 import type { TrailEntity, TrailRepository } from '../repositories/TrailRepository.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
+
+export async function loadDerivedTrailModules(
+  trail: TrailEntity,
+  moduleRepo: Pick<ModuleRepository, 'findByIds' | 'findAllOrdered'>,
+  completedModuleIds: string[],
+): Promise<ModuleWithStatus[]> {
+  const isFixedLength = trail.moduleIds.length === TRAIL_MODULES_COUNT;
+  const modules = isFixedLength
+    ? await moduleRepo.findByIds(trail.moduleIds)
+    : await moduleRepo.findAllOrdered();
+
+  const orderedModuleIds = isFixedLength
+    ? trail.moduleIds
+    : normalizeTrailModuleIds(trail.moduleIds, modules);
+  const modulesById = new Map<string, ModuleEntity>(modules.map((m) => [m.id, m]));
+
+  return deriveModulesWithStatus(
+    orderedModuleIds,
+    modulesById,
+    completedModuleIds,
+    trail.moduleJustifications,
+  );
+}
 
 export interface ActiveTrailGraph {
   trail: {
@@ -43,14 +66,12 @@ export class TrailService {
       throw new NotFoundError('Trilha ativa não encontrada.');
     }
 
-    const [modules, progress] = await Promise.all([
-      this.moduleRepo.findByIds(trail.moduleIds),
-      this.progressRepo.findByUserId(userId),
-    ]);
-
-    const modulesById = new Map<string, ModuleEntity>(modules.map((m) => [m.id, m]));
-    const completedIds = progress?.completedModuleIds ?? [];
-    const derivedModules = deriveModulesWithStatus(trail.moduleIds, modulesById, completedIds);
+    const progress = await this.progressRepo.findByUserId(userId);
+    const derivedModules = await loadDerivedTrailModules(
+      trail,
+      this.moduleRepo,
+      progress?.completedModuleIds ?? [],
+    );
 
     const completedCount = derivedModules.filter((m) => m.status === 'concluido').length;
     const totalModules = derivedModules.length;

@@ -4,11 +4,11 @@ import {
   ModuleStatus,
   type ModuleWithStatus,
 } from '../domain/index.js';
-import { deriveModulesWithStatus } from '../domain/trail-status.js';
+import { loadDerivedTrailModules } from './TrailService.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../errors/AppError.js';
 import type { AssessmentVariantDoc } from '../models/AssessmentBank.js';
 import type { AssessmentRepository } from '../repositories/AssessmentRepository.js';
-import type { ModuleEntity, ModuleRepository } from '../repositories/ModuleRepository.js';
+import type { ModuleRepository } from '../repositories/ModuleRepository.js';
 import type { ProgressRepository } from '../repositories/ProgressRepository.js';
 import type { TrailRepository } from '../repositories/TrailRepository.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
@@ -290,15 +290,10 @@ export class AssessmentService {
       throw new NotFoundError('Trilha ativa não encontrada.');
     }
 
-    const [modules, progress] = await Promise.all([
-      this.moduleRepo.findByIds(trail.moduleIds),
-      this.progressRepo.findByUserId(userId),
-    ]);
-
-    const modulesById = new Map<string, ModuleEntity>(modules.map((m) => [m.id, m]));
-    return deriveModulesWithStatus(
-      trail.moduleIds,
-      modulesById,
+    const progress = await this.progressRepo.findByUserId(userId);
+    return loadDerivedTrailModules(
+      trail,
+      this.moduleRepo,
       progress?.completedModuleIds ?? [],
     );
   }

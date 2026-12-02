@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADAPTATION_COOLDOWN_DAYS, TrailKind } from '../domain/index.js';
+import { ADAPTATION_COOLDOWN_DAYS, TRAIL_MODULES_COUNT, TrailKind } from '../domain/index.js';
 import {
   BadGatewayError,
   ConflictError,
@@ -11,7 +11,7 @@ import type { ProgressRepository } from '../repositories/ProgressRepository.js';
 import type { TrailAdaptationRepository } from '../repositories/TrailAdaptationRepository.js';
 import type { TrailEntity, TrailRepository } from '../repositories/TrailRepository.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
-import type { TrailAdapterAI } from './AiService.js';
+import { sanitizeModuleJustificativa, type TrailAdapterAI } from './AiService.js';
 
 export interface AdaptStatusOutput {
   canAdapt: boolean;
@@ -24,10 +24,21 @@ export interface AdaptStatusOutput {
 const aiTrailResponseSchema = z.object({
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().min(10).max(400),
-  moduleIds: z.array(z.string().min(1)).min(1),
+  modules: z
+    .array(
+      z.object({
+        moduleId: z.string().min(1),
+        justificativa: z.unknown().optional(),
+      }),
+    )
+    .min(1),
 });
 
-type AiTrailPayload = z.infer<typeof aiTrailResponseSchema>;
+interface ValidatedAiTrailPayload {
+  title: string;
+  description: string;
+  modules: Array<{ moduleId: string; justificativa: string }>;
+}
 
 export class AdaptTrailService {
   constructor(
@@ -99,8 +110,16 @@ export class AdaptTrailService {
       user.activeTrailId ? this.trailRepo.findById(user.activeTrailId) : Promise.resolve(null),
     ]);
 
-    const completedIds = progress?.completedModuleIds ?? [];
+    const catalogIdSet = new Set(catalogModules.map((m) => m.id));
+    const completedIds = (progress?.completedModuleIds ?? []).filter((id) => catalogIdSet.has(id));
     const completedSet = new Set(completedIds);
+
+    if (catalogModules.length !== TRAIL_MODULES_COUNT) {
+      throw new ConflictError(
+        `O catálogo deve possuir exatamente ${TRAIL_MODULES_COUNT} módulos para montar a trilha.`,
+        'INVALID_CATALOG_MODULES_COUNT',
+      );
+    }
 
     const remainingModules = catalogModules.filter((m) => !completedSet.has(m.id));
     if (remainingModules.length === 0) {
@@ -111,7 +130,7 @@ export class AdaptTrailService {
     }
 
     const remainingIdsSet = new Set(remainingModules.map((m) => m.id));
-    let aiResult: AiTrailPayload;
+    let aiResult: ValidatedAiTrailPayload;
     try {
       const rawAiResult = await this.aiAdapter.adaptTrail({
         user,
@@ -120,15 +139,30 @@ export class AdaptTrailService {
       });
       const parsed = aiTrailResponseSchema.parse(rawAiResult);
       const seen = new Set<string>();
+      const validatedModules: ValidatedAiTrailPayload['modules'] = [];
 
-      for (const id of parsed.moduleIds) {
-        if (!remainingIdsSet.has(id) || completedSet.has(id) || seen.has(id)) {
-          throw new Error(`ID de módulo inválido retornado pela IA: ${id}`);
+      for (const item of parsed.modules) {
+        if (!remainingIdsSet.has(item.moduleId) || completedSet.has(item.moduleId) || seen.has(item.moduleId)) {
+          throw new Error(`ID de módulo inválido retornado pela IA: ${item.moduleId}`);
         }
-        seen.add(id);
+        seen.add(item.moduleId);
+        validatedModules.push({
+          moduleId: item.moduleId,
+          justificativa: sanitizeModuleJustificativa(item.justificativa, item.moduleId),
+        });
       }
 
-      aiResult = parsed;
+      if (validatedModules.length !== remainingModules.length) {
+        throw new Error(
+          `A IA deve retornar todos os ${remainingModules.length} módulos disponíveis (recebido: ${validatedModules.length}).`,
+        );
+      }
+
+      aiResult = {
+        title: parsed.title,
+        description: parsed.description,
+        modules: validatedModules,
+      };
     } catch (err) {
       if (err instanceof BadGatewayError) {
         throw err;
@@ -139,8 +173,25 @@ export class AdaptTrailService {
     }
 
     const preservedCompletedIds = this.preserveCompletedOrder(completedIds, currentTrail);
-    const finalModuleIds = [...preservedCompletedIds, ...aiResult.moduleIds];
-    const firstNewModule = remainingModules.find((m) => m.id === aiResult.moduleIds[0]);
+    const aiModuleIds = aiResult.modules.map((m) => m.moduleId);
+    const finalModuleIds = [...preservedCompletedIds, ...aiModuleIds];
+    if (finalModuleIds.length !== TRAIL_MODULES_COUNT) {
+      throw new BadGatewayError(
+        'Não conseguimos montar a trilha com os 5 módulos esperados. Tente novamente em instantes.',
+      );
+    }
+    const firstNewModule = remainingModules.find((m) => m.id === aiModuleIds[0]);
+
+    const moduleJustifications: Record<string, string | null> = {};
+    for (const id of preservedCompletedIds) {
+      const existing = currentTrail?.moduleJustifications?.[id];
+      if (existing) {
+        moduleJustifications[id] = existing;
+      }
+    }
+    for (const item of aiResult.modules) {
+      moduleJustifications[item.moduleId] = item.justificativa;
+    }
 
     const createdTrail = await this.trailRepo.create({
       slug: `custom-${userId}-${Date.now()}`,
@@ -149,6 +200,7 @@ export class AdaptTrailService {
       kind: TrailKind.Custom,
       ownerId: userId,
       moduleIds: finalModuleIds,
+      moduleJustifications,
       firstStep: firstNewModule
         ? `Começar por ${firstNewModule.title}`
         : 'Continuar sua trilha personalizada',

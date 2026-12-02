@@ -66,6 +66,9 @@ export const CATALOG_MODULES: CatalogModule[] = [
 /** Slug da trilha padrão (ordem natural do catálogo). */
 export const DEFAULT_TRAIL_SLUG = 'comece-pelos-fundamentos';
 
+/** Quantidade fixa de módulos por trilha e no grafo de conhecimento. */
+export const TRAIL_MODULES_COUNT = 5;
+
 /** Conceitos avaliados no diagnóstico inicial (RN2). */
 export const DIAGNOSTIC_CONCEPT_IDS = ['mvp', 'validacao-hipoteses', 'rice'] as const;
 

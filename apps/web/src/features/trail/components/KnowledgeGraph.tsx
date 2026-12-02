@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
-import { ModuleStatus, type ModuleWithStatus } from '@pegeps/domain';
+import { ModuleStatus, TRAIL_MODULES_COUNT, type ModuleWithStatus } from '@pegeps/domain';
+import { ModuloJustificativa } from './ModuloJustificativa';
 
 interface KnowledgeGraphProps {
   modules: ModuleWithStatus[];
@@ -54,7 +56,9 @@ export function KnowledgeGraph({
   variant = 'study',
   onSelect,
 }: KnowledgeGraphProps) {
-  const isPentagon = modules.length <= 5;
+  const graphModules = modules.slice(0, TRAIL_MODULES_COUNT);
+  const isPentagon = graphModules.length > 0 && graphModules.length <= TRAIL_MODULES_COUNT;
+  const [openJustificationId, setOpenJustificationId] = useState<string | null>(null);
 
   return (
     <div className="relative">
@@ -73,7 +77,7 @@ export function KnowledgeGraph({
             aria-hidden="true"
             className="hidden md:block absolute inset-0 w-full h-full pointer-events-none"
           >
-            {modules.map((mod, idx) => {
+            {graphModules.map((mod, idx) => {
               const pos = PENTAGON_CARD_STYLES[idx];
               if (!pos) return null;
               return (
@@ -121,7 +125,9 @@ export function KnowledgeGraph({
             const isInteractiveStudy = variant === 'study' && (isUnlocked || isConcluded);
             const isInteractiveAssessment = variant === 'assessment' && isUnlocked;
 
-            const ariaLabel = `Módulo ${mod.order} de ${modules.length}, ${mod.title}, ${meta.label.toLowerCase()}, ${mod.concepts.length} conceitos`;
+            const ariaLabel = `Módulo ${mod.order} de ${graphModules.length}, ${mod.title}, ${meta.label.toLowerCase()}, ${mod.concepts.length} conceitos`;
+            const hasJustificativa = Boolean(mod.justificativa?.trim());
+            const isJustificationOpen = openJustificationId === mod.moduleId;
 
             const desktopPositionStyle =
               isPentagon && PENTAGON_CARD_STYLES[idx]
@@ -138,7 +144,7 @@ export function KnowledgeGraph({
                   meta.cardClass,
                 )}
               >
-                <div className="flex items-center gap-1.5 mb-2">
+                <div className={cn('flex items-center gap-1.5 mb-2', hasJustificativa && 'pr-8')}>
                   <Icon name={meta.iconName} size={14} />
                   <span className={cn('text-[11px] font-bold', meta.textClass)}>
                     {meta.label}
@@ -196,28 +202,47 @@ export function KnowledgeGraph({
                 key={mod.moduleId}
                 style={desktopPositionStyle}
                 className={cn(
+                  'relative',
                   isPentagon &&
                     'md:absolute md:-translate-x-1/2 md:-translate-y-1/2 md:w-[195px] md:z-20',
+                  isJustificationOpen && 'z-40 md:z-40',
                 )}
               >
-                {variant === 'study' ? (
-                  isInteractiveStudy ? (
-                    <Link
-                      href={`/trilha/${mod.slug}`}
-                      onClick={() => onSelect?.(mod)}
-                      aria-label={ariaLabel}
-                      className="block rounded-3xl focus-visible:outline focus-visible:outline-3 focus-visible:outline-brand-500"
-                    >
-                      {cardBody}
-                    </Link>
+                <div className="relative">
+                  {variant === 'study' ? (
+                    isInteractiveStudy ? (
+                      <Link
+                        href={`/trilha/${mod.slug}`}
+                        onClick={() => onSelect?.(mod)}
+                        aria-label={ariaLabel}
+                        className="block rounded-3xl focus-visible:outline focus-visible:outline-3 focus-visible:outline-brand-500"
+                      >
+                        {cardBody}
+                      </Link>
+                    ) : (
+                      <div aria-label={ariaLabel} aria-disabled="true">
+                        {cardBody}
+                      </div>
+                    )
                   ) : (
-                    <div aria-label={ariaLabel} aria-disabled="true">
-                      {cardBody}
-                    </div>
-                  )
-                ) : (
-                  <div aria-label={ariaLabel}>{cardBody}</div>
-                )}
+                    <div aria-label={ariaLabel}>{cardBody}</div>
+                  )}
+
+                  {hasJustificativa && (
+                    <ModuloJustificativa
+                      justificativa={mod.justificativa}
+                      moduleTitle={mod.title}
+                      align={isPentagon && (idx === 3 || idx === 4) ? 'left' : 'right'}
+                      placement={isPentagon && (idx === 2 || idx === 3) ? 'top' : 'bottom'}
+                      onOpenChange={(open) =>
+                        setOpenJustificationId((prev) =>
+                          open ? mod.moduleId : prev === mod.moduleId ? null : prev,
+                        )
+                      }
+                      className="absolute top-3 right-3 z-30"
+                    />
+                  )}
+                </div>
               </li>
             );
           })}

@@ -29,6 +29,7 @@ export interface ModuleWithStatus {
   order: number;
   status: ModuleStatus;
   concepts: Concept[];
+  justificativa?: string | null;
 }
 
 export interface UserProfile {
