@@ -21,7 +21,10 @@ import { AssessmentService } from './services/AssessmentService.js';
 import { AuthService } from './services/AuthService.js';
 import { DiagnosticService } from './services/DiagnosticService.js';
 import { ProfileService } from './services/ProfileService.js';
-import { LocalDiskStorageService } from './services/StorageService.js';
+import {
+  LocalDiskStorageService,
+  NetlifyBlobsStorageService,
+} from './services/StorageService.js';
 import { SpecialistService } from './services/SpecialistService.js';
 import { TrailService } from './services/TrailService.js';
 import { TutorService } from './services/TutorService.js';
@@ -49,7 +52,9 @@ export function buildContainer(): Container {
   const adaptationRepo = new TrailAdaptationRepository();
   const specialistRepo = new SpecialistRequestRepository();
 
-  const storageService = new LocalDiskStorageService();
+  const storageService = process.env.NETLIFY
+    ? new NetlifyBlobsStorageService()
+    : new LocalDiskStorageService();
   const aiAdapter = new GeminiTrailAdapterAI();
 
   const authService = new AuthService(userRepo);
