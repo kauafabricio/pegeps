@@ -1,5 +1,6 @@
 import { Schema, model, type Document, type Types } from 'mongoose';
 import { LearningStyle, OnboardingStep, StartupStage } from '../domain/index.js';
+import { formatUserName } from '../utils/name.js';
 
 export interface UserProfileDoc {
   jobTitle?: string;
@@ -31,7 +32,7 @@ const userProfileSchema = new Schema<UserProfileDoc>(
 
 const userSchema = new Schema<UserDocument>(
   {
-    name: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, set: formatUserName },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     profile: { type: userProfileSchema, default: (): UserProfileDoc => ({}) },

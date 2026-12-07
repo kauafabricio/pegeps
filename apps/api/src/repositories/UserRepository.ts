@@ -1,5 +1,6 @@
 import { OnboardingStep, type UserProfile } from '../domain/index.js';
 import { UserModel, type UserDocument } from '../models/User.js';
+import { formatUserName } from '../utils/name.js';
 
 export interface UserEntity {
   id: string;
@@ -55,7 +56,7 @@ export class UserRepository {
 
   async create(input: CreateUserInput): Promise<UserEntity> {
     const doc = await UserModel.create({
-      name: input.name,
+      name: formatUserName(input.name),
       email: input.email.toLowerCase(),
       passwordHash: input.passwordHash,
       onboardingStep: OnboardingStep.Diagnostic,
@@ -87,7 +88,7 @@ export class UserRepository {
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<UserEntity | null> {
     const setFields: Record<string, unknown> = {};
     if (input.name !== undefined) {
-      setFields.name = input.name;
+      setFields.name = formatUserName(input.name);
     }
     if (input.email !== undefined) {
       setFields.email = input.email.toLowerCase();

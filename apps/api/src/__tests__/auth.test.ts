@@ -60,4 +60,26 @@ describe('Auth — Cadastro, login, duplicidade e /auth/me', () => {
     expect(meRes.body.user.email).toBe('joao@pegeps.test');
     expect(meRes.body.user.onboardingStep).toBeDefined();
   });
+
+  it('salva o nome do usuário sempre com as iniciais maiúsculas no cadastro e na atualização de perfil', async () => {
+    const regRes = await request(app).post('/api/auth/register').send({
+      name: '  maria   CLARA   silva ',
+      email: 'mariaclara@pegeps.test',
+      password: 'Password123!',
+    });
+
+    expect(regRes.status).toBe(201);
+    expect(regRes.body.user.name).toBe('Maria Clara Silva');
+
+    const rawCookies = regRes.headers['set-cookie'];
+    const cookies = Array.isArray(rawCookies) ? rawCookies : rawCookies ? [rawCookies] : [];
+
+    const updateRes = await request(app)
+      .patch('/api/profile')
+      .set('Cookie', cookies)
+      .send({ name: 'joão PEDRO de souza' });
+
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.user.name).toBe('João Pedro De Souza');
+  });
 });

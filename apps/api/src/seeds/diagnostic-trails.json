@@ -114,15 +114,15 @@
   {
     "slug": "diagnostico-avancado",
     "title": "Aceleração e Escala em Startups",
-    "description": "Base sólida confirmada! Comece por cadências ágeis, priorização avançada e métricas de crescimento.",
+    "description": "Base sólida confirmada! Avance por cadências ágeis, métricas, planejamento, execução e entrega com qualidade.",
     "kind": "diagnostic",
     "firstStep": "Escolher a cadência ideal para acelerar entregas com previsibilidade.",
     "moduleSlugs": [
       "metodologias",
-      "priorizacao-roadmap",
       "metricas-riscos",
-      "pessoas-cultura",
-      "estrategia-discovery"
+      "planejamento-estimativas",
+      "execucao-controle",
+      "qualidade-entrega"
     ]
   }
 ]

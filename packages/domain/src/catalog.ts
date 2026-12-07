@@ -61,6 +61,69 @@ export const CATALOG_MODULES: CatalogModule[] = [
       { id: 'gestao-riscos', name: 'Gestão de riscos' },
     ],
   },
+  {
+    slug: 'fundamentos-gp',
+    title: 'Fundamentos de Gestão de Projetos',
+    description:
+      'Entenda o ciclo de vida de um projeto, defina o escopo com EAP, mapeie stakeholders e formalize o início com o termo de abertura.',
+    order: 6,
+    concepts: [
+      { id: 'ciclo-de-vida', name: 'Ciclo de vida do projeto' },
+      { id: 'escopo-eap', name: 'Escopo e EAP' },
+      { id: 'stakeholders', name: 'Stakeholders' },
+      { id: 'termo-abertura', name: 'Termo de abertura' },
+    ],
+  },
+  {
+    slug: 'planejamento-estimativas',
+    title: 'Planejamento e Estimativas',
+    description:
+      'Estime esforço com story points e planning poker, monte cronogramas com caminho crítico e controle o orçamento do projeto.',
+    order: 7,
+    concepts: [
+      { id: 'estimativas', name: 'Estimativas ágeis' },
+      { id: 'cronograma', name: 'Cronograma e caminho crítico' },
+      { id: 'orcamento', name: 'Orçamento e custos' },
+    ],
+  },
+  {
+    slug: 'execucao-controle',
+    title: 'Execução e Controle',
+    description:
+      'Escolha ferramentas de gestão, controle mudanças de escopo e mantenha stakeholders informados com relatórios de status.',
+    order: 8,
+    concepts: [
+      { id: 'ferramentas-gp', name: 'Ferramentas de gestão de projetos' },
+      { id: 'controle-mudancas', name: 'Controle de mudanças e scope creep' },
+      { id: 'relatorios-status', name: 'Relatórios de status' },
+    ],
+  },
+  {
+    slug: 'qualidade-entrega',
+    title: 'Qualidade e Entrega',
+    description:
+      'Defina o que é "pronto", automatize entregas com CI/CD, gerencie dívida técnica e adote revisão de código no time.',
+    order: 9,
+    concepts: [
+      { id: 'definition-of-done', name: 'Definition of Done' },
+      { id: 'ci-cd', name: 'CI/CD' },
+      { id: 'divida-tecnica', name: 'Dívida técnica' },
+      { id: 'code-review', name: 'Code review' },
+    ],
+  },
+  {
+    slug: 'encerramento-melhoria',
+    title: 'Encerramento e Melhoria Contínua',
+    description:
+      'Encerre ciclos aprendendo com eles: lições aprendidas, post-mortem sem culpa, gestão do conhecimento e a decisão de pivotar.',
+    order: 10,
+    concepts: [
+      { id: 'licoes-aprendidas', name: 'Lições aprendidas' },
+      { id: 'post-mortem', name: 'Post-mortem sem culpa' },
+      { id: 'gestao-conhecimento', name: 'Gestão do conhecimento' },
+      { id: 'pivot', name: 'Pivotar ou persistir' },
+    ],
+  },
 ];
 
 /** Slug da trilha padrão (ordem natural do catálogo). */

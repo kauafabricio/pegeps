@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TRAIL_MODULES_COUNT, TrailKind } from '../domain/index.js';
-import { BadGatewayError, TooManyRequestsError } from '../errors/AppError.js';
+import { ModuleStatus, TRAIL_MODULES_COUNT, TrailKind } from '../domain/index.js';
+import { BadGatewayError, ConflictError, TooManyRequestsError } from '../errors/AppError.js';
 import { ModuleModel } from '../models/Module.js';
 import { TrailAdaptationModel } from '../models/TrailAdaptation.js';
 import { TrailModel } from '../models/Trail.js';
@@ -11,10 +11,12 @@ import { TrailRepository } from '../repositories/TrailRepository.js';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { AdaptTrailService } from '../services/AdaptTrailService.js';
 import {
+  buildAdaptTrailPrompt,
   DEFAULT_MODULE_JUSTIFICATIVA,
   MAX_JUSTIFICATIVA_LENGTH,
   sanitizeModuleJustificativa,
   stripEmojis,
+  type AdaptTrailAiInput,
   type TrailAdapterAI,
 } from '../services/AiService.js';
 import { TrailService } from '../services/TrailService.js';
@@ -242,5 +244,188 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
       mod4Id,
       mod5Id,
     ]);
+  });
+
+  it('com catálogo de 10 módulos, envia todos os disponíveis do banco para a IA e seleciona 5 para a trilha', async () => {
+    const extraModules = await Promise.all(
+      [6, 7, 8, 9, 10].map((order) =>
+        ModuleModel.create({
+          slug: `mod-${order}`,
+          title: `Módulo ${order}`,
+          description: `Desc ${order}`,
+          order,
+          concepts: [{ id: `c-${order}`, name: `Conceito ${order}` }],
+        }),
+      ),
+    );
+    const [mod6Id, mod7Id, mod8Id, mod9Id, mod10Id] = extraModules.map((m) => m._id.toString());
+
+    let capturedInput: AdaptTrailAiInput | undefined;
+    const valid10CatalogAi: TrailAdapterAI = {
+      adaptTrail: vi.fn().mockImplementation(async (input: AdaptTrailAiInput) => {
+        capturedInput = input;
+        return {
+          title: 'Trilha Focada em Qualidade e Controle',
+          description: 'Seleciona 4 novos módulos dentre os 9 disponíveis para completar 5.',
+          modules: [
+            { moduleId: mod6Id, justificativa: 'Estruture o projeto antes de escalar entregas.' },
+            { moduleId: mod9Id, justificativa: 'CI/CD e DoD reduzem retrabalho no produto.' },
+            { moduleId: mod3Id, justificativa: 'Priorizar backlog mantém foco no que gera valor.' },
+            { moduleId: mod10Id, justificativa: 'Post-mortems fortalecem melhoria contínua.' },
+          ],
+        };
+      }),
+    };
+
+    const service = new AdaptTrailService(
+      userRepo,
+      trailRepo,
+      moduleRepo,
+      progressRepo,
+      adaptationRepo,
+      valid10CatalogAi,
+    );
+    const trailService = new TrailService(userRepo, trailRepo, moduleRepo, progressRepo);
+
+    const result = await service.adaptWithAi(
+      userId,
+      'Preciso estruturar qualidade, CI/CD e encerramento de projetos.',
+    );
+
+    expect(capturedInput).toBeDefined();
+    expect(capturedInput?.remainingModules).toHaveLength(9);
+    expect(capturedInput?.completedModules?.map((m) => m.id)).toEqual([mod1Id]);
+    expect(capturedInput?.targetCount).toBe(4);
+
+    const prompt = buildAdaptTrailPrompt(capturedInput!);
+    expect(prompt).toContain('Módulo 6');
+    expect(prompt).toContain('Módulo 10');
+    expect(prompt).toContain('Módulos já concluídos pelo usuário');
+    expect(prompt).toContain('selecione EXATAMENTE 4 módulos dentre os 9');
+
+    expect(result.trail.moduleIds).toHaveLength(TRAIL_MODULES_COUNT);
+    expect(result.trail.moduleIds).toEqual([mod1Id, mod6Id, mod9Id, mod3Id, mod10Id]);
+
+    const graph = await trailService.getActiveTrailGraph(userId);
+    expect(graph.modules).toHaveLength(TRAIL_MODULES_COUNT);
+    expect(graph.modules[0].status).toBe(ModuleStatus.Concluido);
+    expect(graph.modules[1].moduleId).toBe(mod6Id);
+    expect(graph.modules[1].status).toBe(ModuleStatus.Desbloqueado);
+    expect(mod7Id).toBeDefined();
+    expect(mod8Id).toBeDefined();
+  });
+
+  it('rejeita quando IA retorna quantidade diferente do targetCount em catálogo com 10 módulos sem consumir cooldown', async () => {
+    const extraModules = await Promise.all(
+      [6, 7, 8, 9, 10].map((order) =>
+        ModuleModel.create({
+          slug: `mod-${order}`,
+          title: `Módulo ${order}`,
+          description: `Desc ${order}`,
+          order,
+          concepts: [{ id: `c-${order}`, name: `Conceito ${order}` }],
+        }),
+      ),
+    );
+
+    const wrongCountAi: TrailAdapterAI = {
+      adaptTrail: vi.fn().mockResolvedValue({
+        title: 'Trilha com módulos extras',
+        description: 'Retornou 5 módulos em vez de 4 para quem já concluiu 1.',
+        modules: extraModules.map((m) => ({
+          moduleId: m._id.toString(),
+          justificativa: 'Módulo adicional fora do limite esperado.',
+        })),
+      }),
+    };
+
+    const service = new AdaptTrailService(
+      userRepo,
+      trailRepo,
+      moduleRepo,
+      progressRepo,
+      adaptationRepo,
+      wrongCountAi,
+    );
+
+    await expect(
+      service.adaptWithAi(userId, 'Quero mudar para módulos de execução e qualidade.'),
+    ).rejects.toBeInstanceOf(BadGatewayError);
+
+    const status = await service.getStatus(userId);
+    expect(status.canAdapt).toBe(true);
+    expect(await TrailAdaptationModel.countDocuments({ userId })).toBe(0);
+  });
+
+  it('quando os 5 módulos da trilha atual já foram concluídos, monta novo ciclo de 5 com os restantes do catálogo de 10 e bloqueia só quando todos os 10 acabam', async () => {
+    const extraModules = await Promise.all(
+      [6, 7, 8, 9, 10].map((order) =>
+        ModuleModel.create({
+          slug: `mod-${order}`,
+          title: `Módulo ${order}`,
+          description: `Desc ${order}`,
+          order,
+          concepts: [{ id: `c-${order}`, name: `Conceito ${order}` }],
+        }),
+      ),
+    );
+    const [mod6Id, mod7Id, mod8Id, mod9Id, mod10Id] = extraModules.map((m) => m._id.toString());
+
+    for (const id of [mod2Id, mod3Id, mod4Id, mod5Id]) {
+      await progressRepo.markModuleCompleted(userId, id);
+    }
+
+    let capturedInput: AdaptTrailAiInput | undefined;
+    const nextCycleAi: TrailAdapterAI = {
+      adaptTrail: vi.fn().mockImplementation(async (input: AdaptTrailAiInput) => {
+        capturedInput = input;
+        return {
+          title: 'Ciclo Avançado de Projetos',
+          description: 'Novos 5 módulos para continuar evoluindo em gestão de projetos.',
+          modules: [
+            { moduleId: mod6Id, justificativa: 'Consolide fundamentos de escopo e EAP.' },
+            { moduleId: mod7Id, justificativa: 'Domine estimativas e caminho crítico.' },
+            { moduleId: mod8Id, justificativa: 'Controle mudanças de escopo na execução.' },
+            { moduleId: mod9Id, justificativa: 'Eleve a barra de qualidade com CI/CD.' },
+            { moduleId: mod10Id, justificativa: 'Transforme aprendizados em melhoria contínua.' },
+          ],
+        };
+      }),
+    };
+
+    const service = new AdaptTrailService(
+      userRepo,
+      trailRepo,
+      moduleRepo,
+      progressRepo,
+      adaptationRepo,
+      nextCycleAi,
+    );
+    const trailService = new TrailService(userRepo, trailRepo, moduleRepo, progressRepo);
+
+    const result = await service.adaptWithAi(
+      userId,
+      'Concluí os primeiros 5 módulos e quero avançar para execução e qualidade.',
+    );
+
+    expect(capturedInput?.remainingModules).toHaveLength(5);
+    expect(capturedInput?.completedModules).toHaveLength(5);
+    expect(capturedInput?.targetCount).toBe(5);
+    expect(result.trail.moduleIds).toEqual([mod6Id, mod7Id, mod8Id, mod9Id, mod10Id]);
+
+    const graph = await trailService.getActiveTrailGraph(userId);
+    expect(graph.modules).toHaveLength(TRAIL_MODULES_COUNT);
+    expect(graph.modules[0].moduleId).toBe(mod6Id);
+    expect(graph.modules[0].status).toBe(ModuleStatus.Desbloqueado);
+
+    // Quando todos os 10 módulos do catálogo forem concluídos, deve retornar ConflictError
+    for (const id of [mod6Id, mod7Id, mod8Id, mod9Id, mod10Id]) {
+      await progressRepo.markModuleCompleted(userId, id);
+    }
+    await TrailAdaptationModel.deleteMany({ userId });
+
+    await expect(
+      service.adaptWithAi(userId, 'Quero mais módulos após concluir todos os 10.'),
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 });

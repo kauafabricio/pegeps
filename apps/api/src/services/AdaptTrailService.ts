@@ -114,13 +114,14 @@ export class AdaptTrailService {
     const completedIds = (progress?.completedModuleIds ?? []).filter((id) => catalogIdSet.has(id));
     const completedSet = new Set(completedIds);
 
-    if (catalogModules.length !== TRAIL_MODULES_COUNT) {
+    if (catalogModules.length < TRAIL_MODULES_COUNT) {
       throw new ConflictError(
-        `O catálogo deve possuir exatamente ${TRAIL_MODULES_COUNT} módulos para montar a trilha.`,
+        `O catálogo deve possuir pelo menos ${TRAIL_MODULES_COUNT} módulos para montar a trilha.`,
         'INVALID_CATALOG_MODULES_COUNT',
       );
     }
 
+    const completedModules = catalogModules.filter((m) => completedSet.has(m.id));
     const remainingModules = catalogModules.filter((m) => !completedSet.has(m.id));
     if (remainingModules.length === 0) {
       throw new ConflictError(
@@ -129,6 +130,12 @@ export class AdaptTrailService {
       );
     }
 
+    const { preservedCompletedIds, slotsToSelect } = this.computePreservedAndSlots(
+      completedIds,
+      remainingModules.length,
+      currentTrail,
+    );
+
     const remainingIdsSet = new Set(remainingModules.map((m) => m.id));
     let aiResult: ValidatedAiTrailPayload;
     try {
@@ -136,6 +143,8 @@ export class AdaptTrailService {
         user,
         context,
         remainingModules,
+        completedModules,
+        targetCount: slotsToSelect,
       });
       const parsed = aiTrailResponseSchema.parse(rawAiResult);
       const seen = new Set<string>();
@@ -152,9 +161,9 @@ export class AdaptTrailService {
         });
       }
 
-      if (validatedModules.length !== remainingModules.length) {
+      if (validatedModules.length !== slotsToSelect) {
         throw new Error(
-          `A IA deve retornar todos os ${remainingModules.length} módulos disponíveis (recebido: ${validatedModules.length}).`,
+          `A IA deve selecionar exatamente ${slotsToSelect} módulo(s) disponível(is) (recebido: ${validatedModules.length}).`,
         );
       }
 
@@ -174,7 +183,6 @@ export class AdaptTrailService {
       );
     }
 
-    const preservedCompletedIds = this.preserveCompletedOrder(completedIds, currentTrail);
     const aiModuleIds = aiResult.modules.map((m) => m.moduleId);
     const finalModuleIds = [...preservedCompletedIds, ...aiModuleIds];
     if (finalModuleIds.length !== TRAIL_MODULES_COUNT) {
@@ -221,20 +229,38 @@ export class AdaptTrailService {
     };
   }
 
-  private preserveCompletedOrder(
+  private computePreservedAndSlots(
     completedIds: string[],
+    remainingCount: number,
     currentTrail: TrailEntity | null,
-  ): string[] {
-    if (!currentTrail) {
-      return completedIds;
-    }
+  ): { preservedCompletedIds: string[]; slotsToSelect: number } {
     const completedSet = new Set(completedIds);
-    const ordered = currentTrail.moduleIds.filter((id) => completedSet.has(id));
-    for (const id of completedIds) {
-      if (!ordered.includes(id)) {
-        ordered.push(id);
+    const currentTrailCompleted = currentTrail
+      ? currentTrail.moduleIds.filter((id) => completedSet.has(id))
+      : completedIds;
+
+    // Se o usuário já concluiu os 5 módulos da trilha atual, inicia um novo ciclo com os módulos restantes do catálogo.
+    const basePreserved =
+      currentTrailCompleted.length < TRAIL_MODULES_COUNT ? currentTrailCompleted : [];
+
+    const maxNewSlots = TRAIL_MODULES_COUNT - basePreserved.length;
+    const slotsToSelect = Math.min(maxNewSlots, remainingCount);
+    const extraCompletedNeeded = TRAIL_MODULES_COUNT - basePreserved.length - slotsToSelect;
+
+    const preservedCompletedIds = [...basePreserved];
+    if (extraCompletedNeeded > 0) {
+      const seen = new Set(preservedCompletedIds);
+      for (const id of [...currentTrailCompleted, ...completedIds]) {
+        if (!seen.has(id)) {
+          preservedCompletedIds.push(id);
+          seen.add(id);
+          if (preservedCompletedIds.length === basePreserved.length + extraCompletedNeeded) {
+            break;
+          }
+        }
       }
     }
-    return ordered;
+
+    return { preservedCompletedIds, slotsToSelect };
   }
 }

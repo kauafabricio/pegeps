@@ -858,6 +858,861 @@ const QUESTION_POOLS_BY_SLUG: Record<string, PoolQuestion[]> = {
         'Rodadas ou ajustes operacionais levam meses; agir com antecedência evita ficar sem caixa.',
     },
   ],
+
+  'fundamentos-gp': [
+    {
+      conceptId: 'ciclo-de-vida',
+      statement: 'Qual é a sequência clássica dos grupos de processos no ciclo de vida de um projeto?',
+      options: [
+        { id: 'a', text: 'Iniciação, Planejamento, Execução, Monitoramento/Controle e Encerramento.' },
+        { id: 'b', text: 'Encerramento, Contratação, Vendas e Improviso.' },
+        { id: 'c', text: 'Execução imediata seguida apenas de cobrança financeira.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Essas cinco fases estruturam desde a autorização do projeto até a entrega formal e lições aprendidas.',
+    },
+    {
+      conceptId: 'ciclo-de-vida',
+      statement: 'Em que se diferencia um ciclo de vida preditivo (cascata) de um ciclo adaptativo (ágil)?',
+      options: [
+        { id: 'a', text: 'O preditivo detalha escopo e prazos no início; o adaptativo entrega em incrementos curtos com feedback contínuo.' },
+        { id: 'b', text: 'O adaptativo dispensa qualquer planejamento ou objetivo claro.' },
+        { id: 'c', text: 'O preditivo proíbe qualquer documentação de requisitos.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Ciclos adaptativos funcionam melhor sob alta incerteza, enquanto preditivos atendem escopos estáveis e regulados.',
+    },
+    {
+      conceptId: 'ciclo-de-vida',
+      statement: 'Por que o monitoramento e controle acontecem em paralelo à execução e não só no fim do projeto?',
+      options: [
+        { id: 'a', text: 'Para detectar desvios de prazo, custo ou escopo cedo e corrigir a rota enquanto há tempo.' },
+        { id: 'b', text: 'Para aumentar a quantidade de reuniões burocráticas do time.' },
+        { id: 'c', text: 'Porque o encerramento não envolve entregas reais.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Acompanhar continuamente evita surpresas tardias quando o orçamento ou prazo já acabou.',
+    },
+    {
+      conceptId: 'ciclo-de-vida',
+      statement: 'Em que fase do ciclo de vida do projeto o custo para corrigir uma mudança de escopo costuma ser menor?',
+      options: [
+        { id: 'a', text: 'Na iniciação e no planejamento inicial, antes da construção em larga escala.' },
+        { id: 'b', text: 'No último dia antes do lançamento em produção.' },
+        { id: 'c', text: 'Após o encerramento formal e desmobilização da equipe.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Quanto mais cedo um ajuste é feito, menor o retrabalho técnico e financeiro acumulado.',
+    },
+    {
+      conceptId: 'escopo-eap',
+      statement: 'Qual é o objetivo principal de uma Estrutura Analítica do Projeto (EAP / WBS)?',
+      options: [
+        { id: 'a', text: 'Decompor o escopo total do projeto em entregas menores e pacotes de trabalho gerenciáveis.' },
+        { id: 'b', text: 'Substituir o contrato de trabalho dos colaboradores.' },
+        { id: 'c', text: 'Definir apenas as cores e a identidade visual do produto.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A EAP organiza hierarquicamente tudo que precisa ser entregue, facilitando estimativas e responsabilidades.',
+    },
+    {
+      conceptId: 'escopo-eap',
+      statement: 'O que significa a "Regra dos 100%" na construção de uma EAP?',
+      options: [
+        { id: 'a', text: 'A EAP deve incluir 100% do trabalho necessário para entregar o escopo do projeto, nem mais, nem menos.' },
+        { id: 'b', text: 'Todas as tarefas devem durar exatamente 100 horas.' },
+        { id: 'c', text: 'Cem por cento da equipe precisa trabalhar na mesma tarefa.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A regra garante que nada essencial seja esquecido e que trabalho fora do escopo não entre sem controle.',
+    },
+    {
+      conceptId: 'escopo-eap',
+      statement: 'Por que documentar explicitamente o "não escopo" (o que fica fora do projeto) é tão importante?',
+      options: [
+        { id: 'a', text: 'Alinha expectativas com patrocinadores e evita discussões futuras sobre entregas não combinadas.' },
+        { id: 'b', text: 'Impede que o produto evolua em versões futuras.' },
+        { id: 'c', text: 'Serve apenas para alongar o documento de planejamento.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Deixar claro o que não faz parte da entrega protege prazo, orçamento e foco do time.',
+    },
+    {
+      conceptId: 'escopo-eap',
+      statement: 'Qual critério ajuda a saber quando parar de subdividir um pacote de trabalho na EAP?',
+      options: [
+        { id: 'a', text: 'Quando o pacote já permite estimar prazo, custo e atribuir um responsável com clareza.' },
+        { id: 'b', text: 'Quando cada linha representa um clique individual de mouse.' },
+        { id: 'c', text: 'Apenas quando o documento ultrapassa 500 linhas.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Subdividir além do necessário gera microgerenciamento; o nível ideal dá previsibilidade sem burocracia.',
+    },
+    {
+      conceptId: 'stakeholders',
+      statement: 'Quem são os stakeholders (partes interessadas) de um projeto?',
+      options: [
+        { id: 'a', text: 'Pessoas, grupos ou organizações que afetam ou são afetadas pelas decisões e resultados do projeto.' },
+        { id: 'b', text: 'Apenas os acionistas com participação majoritária na empresa.' },
+        { id: 'c', text: 'Somente os desenvolvedores que escrevem o código.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Clientes, equipe, liderança, parceiros e áreas de apoio podem influenciar diretamente o sucesso do projeto.',
+    },
+    {
+      conceptId: 'stakeholders',
+      statement: 'Na matriz Poder × Interesse de stakeholders, como tratar quem tem alto poder e alto interesse?',
+      options: [
+        { id: 'a', text: 'Gerenciar de perto, envolvendo em decisões-chave e mantendo comunicação frequente.' },
+        { id: 'b', text: 'Ignorar até a data final de entrega.' },
+        { id: 'c', text: 'Enviar apenas um e-mail automático por ano.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Stakeholders com alto poder e alto interesse podem destravar recursos ou bloquear o projeto se não forem alinhados.',
+    },
+    {
+      conceptId: 'stakeholders',
+      statement: 'Como lidar na matriz Poder × Interesse com stakeholders de baixo poder e alto interesse?',
+      options: [
+        { id: 'a', text: 'Mantê-los informados com atualizações claras, aproveitando feedbacks sem sobrecarregar aprovações.' },
+        { id: 'b', text: 'Transferir todas as decisões técnicas para eles.' },
+        { id: 'c', text: 'Excluir qualquer acesso deles às novidades do produto.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Manter esse grupo bem informado gera engajamento e apoio sem criar gargalos decisórios.',
+    },
+    {
+      conceptId: 'termo-abertura',
+      statement: 'Qual é a função principal do Termo de Abertura do Projeto (TAP / Project Charter)?',
+      options: [
+        { id: 'a', text: 'Formalizar a existência do projeto, alinhar objetivos, premissas, marcos e dar autoridade ao responsável.' },
+        { id: 'b', text: 'Detalhar cada linha de código e teste unitário do sistema.' },
+        { id: 'c', text: 'Registrar os erros ocorridos após o encerramento do projeto.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'O TAP cria acordo inicial entre patrocinador e time sobre o porquê, o quê e os limites do projeto.',
+    },
+    {
+      conceptId: 'termo-abertura',
+      statement: 'Quais elementos essenciais devem constar em um Termo de Abertura enxuto para startup?',
+      options: [
+        { id: 'a', text: 'Problema/justificativa, objetivo mensurável, escopo macro, riscos iniciais, orçamento/prazo e patrocinador.' },
+        { id: 'b', text: 'Lista de senhas do servidor e currículo completo da equipe.' },
+        { id: 'c', text: 'Apenas o nome fantasia do projeto sem critérios de sucesso.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Um TAP de uma página basta para alinhar visão, restrições e critérios de sucesso antes de executar.',
+    },
+    {
+      conceptId: 'termo-abertura',
+      statement: 'Quando um projeto é iniciado sem Termo de Abertura ou alinhamento formal mínimo, qual risco cresce?',
+      options: [
+        { id: 'a', text: 'Objetivos ambíguos, conflitos entre áreas e falta de patrocínio para remover impedimentos.' },
+        { id: 'b', text: 'Aumento automático da velocidade de entrega.' },
+        { id: 'c', text: 'Eliminação de todos os riscos técnicos.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Sem alinhamento inicial claro, cada stakeholder assume prioridades diferentes durante a execução.',
+    },
+  ],
+
+  'planejamento-estimativas': [
+    {
+      conceptId: 'estimativas',
+      statement: 'O que os Story Points medem em estimativas ágeis?',
+      options: [
+        { id: 'a', text: 'Esforço relativo considerando complexidade, incerteza e volume de trabalho, e não horas exatas.' },
+        { id: 'b', text: 'O salário por hora de cada integrante da equipe.' },
+        { id: 'c', text: 'O número exato de linhas de código a serem escritas.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Estimar relativamente reduz o viés de otimismo de prever horas absolutas em trabalho criativo.',
+    },
+    {
+      conceptId: 'estimativas',
+      statement: 'Como funciona a dinâmica do Planning Poker em um time ágil?',
+      options: [
+        { id: 'a', text: 'Cada membro vota simultaneamente sua estimativa e divergências são discutidas para alinhar entendimento.' },
+        { id: 'b', text: 'O gestor impõe um número secreto sem ouvir quem executa.' },
+        { id: 'c', text: 'Vence a menor estimativa automaticamente sem debate.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A revelação simultânea evita efeito âncora e expõe dúvidas técnicas ocultas nos extremos da votação.',
+    },
+    {
+      conceptId: 'estimativas',
+      statement: 'Por que muitas equipes usam a sequência de Fibonacci (1, 2, 3, 5, 8, 13...) ao estimar tarefas?',
+      options: [
+        { id: 'a', text: 'Porque a distância crescente entre números reflete a maior incerteza em itens grandes.' },
+        { id: 'b', text: 'Porque é proibido ter tarefas com esforço par.' },
+        { id: 'c', text: 'Para calcular juros compostos do orçamento.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Quanto maior o item, menor a precisão; intervalos largos evitam debates inúteis entre 11 e 12.',
+    },
+    {
+      conceptId: 'estimativas',
+      statement: 'Quando um item recebe estimativa muito alta (ex.: 13 ou 21 pontos) no refinamento, o que é recomendável fazer?',
+      options: [
+        { id: 'a', text: 'Quebrá-lo em histórias menores e independentes ou criar uma spike para reduzir incerteza.' },
+        { id: 'b', text: 'Esconder o item do backlog para melhorar a velocidade.' },
+        { id: 'c', text: 'Forçar todos a votarem "2" para caber na sprint.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Itens grandes carregam alto risco e costumam travar a sprint; fatiar entrega valor mais rápido.',
+    },
+    {
+      conceptId: 'estimativas',
+      statement: 'Por que estimativas devem ser entendidas como faixas probabilísticas e não promessas rígidas?',
+      options: [
+        { id: 'a', text: 'Porque envolvem suposições e riscos que se refinam conforme o time aprende durante a execução.' },
+        { id: 'b', text: 'Porque nenhuma equipe deve cumprir prazos combinados.' },
+        { id: 'c', text: 'Porque números aleatórios funcionam melhor que histórico.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Comunicar estimativas com nível de confiança evita compromissos irreais diante da incerteza.',
+    },
+    {
+      conceptId: 'cronograma',
+      statement: 'O que é o Caminho Crítico (Critical Path) em um cronograma de projeto?',
+      options: [
+        { id: 'a', text: 'A sequência de atividades dependentes com folga zero que determina a duração mínima total do projeto.' },
+        { id: 'b', text: 'A lista de tarefas opcionais que podem atrasar sem impactar a entrega.' },
+        { id: 'c', text: 'O trajeto físico do escritório até o cliente.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Qualquer atraso em uma atividade do caminho crítico atrasa diretamente a data final do projeto.',
+    },
+    {
+      conceptId: 'cronograma',
+      statement: 'Qual é a principal utilidade de um Gráfico de Gantt no planejamento?',
+      options: [
+        { id: 'a', text: 'Visualizar tarefas ao longo do tempo, marcos, durações e dependências entre entregas.' },
+        { id: 'b', text: 'Substituir testes automatizados de software.' },
+        { id: 'c', text: 'Armazenar logs de erros de produção.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'O Gantt dá clareza visual sobre sequenciamento, paralelismo e datas-chave para stakeholders.',
+    },
+    {
+      conceptId: 'cronograma',
+      statement: 'O que significa "folga" (float/slack) de uma atividade no cronograma?',
+      options: [
+        { id: 'a', text: 'O tempo que uma tarefa pode atrasar sem comprometer o início da próxima dependente ou a data final.' },
+        { id: 'b', text: 'Dias de férias extras não planejados.' },
+        { id: 'c', text: 'Quantidade de reuniões canceladas no mês.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Conhecer a folga permite realocar pessoas temporariamente para destravar o caminho crítico.',
+    },
+    {
+      conceptId: 'cronograma',
+      statement: 'Qual a diferença entre as técnicas "Fast Tracking" e "Crashing" para comprimir um cronograma?',
+      options: [
+        { id: 'a', text: 'Fast tracking paraleliza atividades antes sequenciais; crashing adiciona recursos para reduzir duração.' },
+        { id: 'b', text: 'Crashing significa cancelar o projeto e fast tracking ignorar qualidade.' },
+        { id: 'c', text: 'Ambas reduzem o escopo para zero.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Paralelizar aumenta risco de retrabalho, enquanto crashing costuma elevar custos.',
+    },
+    {
+      conceptId: 'cronograma',
+      statement: 'Por que definir marcos (milestones) no cronograma ajuda o acompanhamento?',
+      options: [
+        { id: 'a', text: 'Cria pontos objetivos de verificação de progresso e tomada de decisão com duração zero.' },
+        { id: 'b', text: 'Dobra a carga horária da equipe automaticamente.' },
+        { id: 'c', text: 'Elimina dependências entre tarefas técnicas.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Marcos sinalizam transições críticas (ex.: aprovação de protótipo ou go-live) para todo o time.',
+    },
+    {
+      conceptId: 'orcamento',
+      statement: 'Em gestão de orçamento de projetos, o que é a "linha de base de custos" (cost baseline)?',
+      options: [
+        { id: 'a', text: 'O orçamento aprovado distribuído no tempo usado para comparar o gasto planejado versus o real.' },
+        { id: 'b', text: 'A lista de desejos sem limite financeiro.' },
+        { id: 'c', text: 'Apenas o valor gasto com café e escritório.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A linha de base permite medir desvios financeiros cedo e justificar ajustes com transparência.',
+    },
+    {
+      conceptId: 'orcamento',
+      statement: 'Qual a diferença entre estimativa "Top-Down" e "Bottom-Up" para montar um orçamento?',
+      options: [
+        { id: 'a', text: 'Top-down parte de um teto/macroestimativa; bottom-up soma custos detalhados dos pacotes da EAP.' },
+        { id: 'b', text: 'Bottom-up ignora completamente as tarefas do projeto.' },
+        { id: 'c', text: 'Top-down sempre é mais detalhada que bottom-up.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Combinar as duas abordagens ajuda a validar se o plano detalhado cabe na restrição financeira do negócio.',
+    },
+    {
+      conceptId: 'orcamento',
+      statement: 'Para que serve a "reserva de contingência" dentro do orçamento do projeto?',
+      options: [
+        { id: 'a', text: 'Cobrir riscos identificados que podem ocorrer durante a execução, com critério claro de uso.' },
+        { id: 'b', text: 'Pagar despesas pessoais fora do projeto.' },
+        { id: 'c', text: 'Inflar o preço sem justificativa técnica.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Reservas para riscos conhecidos evitam paralisações quando imprevistos previstos acontecem.',
+    },
+    {
+      conceptId: 'orcamento',
+      statement: 'Como custos fixos e custos variáveis se comportam em um projeto de produto digital?',
+      options: [
+        { id: 'a', text: 'Fixos não mudam com volume imediato (ex.: licenças base); variáveis escalam conforme uso ou horas contratadas.' },
+        { id: 'b', text: 'Custos fixos dobram a cada novo usuário cadastrado no primeiro dia.' },
+        { id: 'c', text: 'Custos variáveis nunca afetam a margem da startup.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Separar custos fixos e variáveis permite projetar impacto financeiro conforme a adoção cresce.',
+    },
+  ],
+
+  'execucao-controle': [
+    {
+      conceptId: 'ferramentas-gp',
+      statement: 'Qual critério deve guiar a escolha de uma ferramenta de gestão de projetos (ex.: Jira, Linear, Trello, Asana)?',
+      options: [
+        { id: 'a', text: 'Adequação ao tamanho do time, maturidade do fluxo de trabalho e facilidade de adoção diária.' },
+        { id: 'b', text: 'Escolher a ferramenta com mais campos obrigatórios possível para burocratizar.' },
+        { id: 'c', text: 'Adotar cinco ferramentas diferentes sem integração para a mesma equipe.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A ferramenta deve servir ao processo da equipe; complexidade excessiva faz o time parar de atualizar os cards.',
+    },
+    {
+      conceptId: 'ferramentas-gp',
+      statement: 'Em ferramentas como o Jira, para que servem fluxos de status (workflows) bem configurados?',
+      options: [
+        { id: 'a', text: 'Dar visibilidade real da etapa de cada entrega e identificar onde o trabalho está travado.' },
+        { id: 'b', text: 'Impedir que desenvolvedores conversem entre si.' },
+        { id: 'c', text: 'Substituir completamente testes de qualidade.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Colunas claras (ex.: A fazer, Em progresso, Revisão, Concluído) expõem gargalos em segundos.',
+    },
+    {
+      conceptId: 'ferramentas-gp',
+      statement: 'Qual é a vantagem de padronizar tipos de itens (ex.: Épico, História, Tarefa, Bug) na ferramenta de gestão?',
+      options: [
+        { id: 'a', text: 'Permite conectar entregas operacionais a objetivos maiores e analisar quanto esforço vai para bugs vs valor novo.' },
+        { id: 'b', text: 'Obriga todo bug a virar um projeto de 6 meses.' },
+        { id: 'c', text: 'Serve apenas para colorir o quadro.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Hierarquia e categorização trazem clareza tanto para quem executa quanto para relatórios gerenciais.',
+    },
+    {
+      conceptId: 'ferramentas-gp',
+      statement: 'Por que configurar automações simples (ex.: mover card ao abrir/aprovar PR) na ferramenta de gestão ajuda o time?',
+      options: [
+        { id: 'a', text: 'Mantém o quadro sincronizado com a realidade sem exigir trabalho manual repetitivo.' },
+        { id: 'b', text: 'Escreve o código das funcionalidades sozinho.' },
+        { id: 'c', text: 'Dispensa a definição de prioridades pelo Product Owner.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Reduzir atrito de atualização garante dados confiáveis no quadro sem roubar tempo de construção.',
+    },
+    {
+      conceptId: 'ferramentas-gp',
+      statement: 'Qual é um erro frequente ao implantar uma ferramenta de gestão de projetos em startups?',
+      options: [
+        { id: 'a', text: 'Copiar processos pesados de grandes corporações sem adaptá-los à velocidade do time.' },
+        { id: 'b', text: 'Começar com um fluxo simples e evoluir conforme a necessidade.' },
+        { id: 'c', text: 'Integrar a ferramenta com comunicação e repositório de código.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Excesso de formulários e aprovações engessa times pequenos e cria rejeição à ferramenta.',
+    },
+    {
+      conceptId: 'controle-mudancas',
+      statement: 'O que caracteriza o fenômeno de "Scope Creep" (desvio de escopo) em um projeto?',
+      options: [
+        { id: 'a', text: 'Inclusão contínua e não controlada de novos requisitos sem ajustar prazo, orçamento ou prioridades.' },
+        { id: 'b', text: 'Remover funcionalidades sem valor após validar com usuários.' },
+        { id: 'c', text: 'Entregar o escopo combinado antes do prazo.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Pequenos pedidos "inocentes" acumulados fora de controle comprometem qualidade e datas de entrega.',
+    },
+    {
+      conceptId: 'controle-mudancas',
+      statement: 'Quando um stakeholder pede uma nova funcionalidade urgente no meio do ciclo, qual deve ser a resposta estruturada?',
+      options: [
+        { id: 'a', text: 'Avaliar o impacto em prazo/esforço e negociar explicitamente o que entra, o que sai ou se vai para o próximo ciclo.' },
+        { id: 'b', text: 'Aceitar tudo em silêncio e cobrar horas extras infinitas do time.' },
+        { id: 'c', text: 'Recusar qualquer conversa sem entender a dor do negócio.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Controle de mudanças não é dizer "não" sempre, mas tornar explícitos os trade-offs de cada alteração.',
+    },
+    {
+      conceptId: 'controle-mudancas',
+      statement: 'Qual prática de iniciação e planejamento previne melhor o Scope Creep durante a execução?',
+      options: [
+        { id: 'a', text: 'Critérios de aceite claros, escopo/não-escopo documentados e canal único de priorização.' },
+        { id: 'b', text: 'Receber pedidos informais por mensagens privadas sem registro.' },
+        { id: 'c', text: 'Evitar mostrar protótipos para clientes até o lançamento final.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Pedidos centralizados e critérios de aceite objetivos impedem ambiguidades e entradas paralelas.',
+    },
+    {
+      conceptId: 'controle-mudancas',
+      statement: 'Em contextos ágeis, como mudanças de escopo são tratadas sem perder controle?',
+      options: [
+        { id: 'a', text: 'Protegendo o escopo da sprint atual e repriorizando o backlog para as próximas iterações.' },
+        { id: 'b', text: 'Alterando todas as metas da sprint diariamente.' },
+        { id: 'c', text: 'Proibindo mudanças no backlog pelos próximos 12 meses.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Sprints curtas oferecem janelas frequentes para absorver mudanças sem destruir o foco corrente.',
+    },
+    {
+      conceptId: 'controle-mudancas',
+      statement: 'Qual o papel de um registro simples de solicitações de mudança (Change Log)?',
+      options: [
+        { id: 'a', text: 'Documentar o que mudou, por que mudou, quem aprovou e qual foi o impacto no plano.' },
+        { id: 'b', text: 'Punir quem deu sugestões de melhoria.' },
+        { id: 'c', text: 'Substituir o controle de versão do código.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Rastrear decisões evita esquecimentos e explica variações de prazo ou orçamento ao final do projeto.',
+    },
+    {
+      conceptId: 'relatorios-status',
+      statement: 'Qual é o objetivo principal de um relatório de status (Status Report) para stakeholders?',
+      options: [
+        { id: 'a', text: 'Comunicar saúde do projeto (prazo, escopo, riscos), avanços recentes, próximos passos e decisões necessárias.' },
+        { id: 'b', text: 'Copiar todas as mensagens do chat da semana sem síntese.' },
+        { id: 'c', text: 'Esconder atrasos até o último dia.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Um bom status report economiza tempo de leitura e foca no que precisa de alinhamento ou ação.',
+    },
+    {
+      conceptId: 'relatorios-status',
+      statement: 'No padrão de semáforo (Verde / Amarelo / Vermelho) de relatórios de status, o que indica o status "Amarelo"?',
+      options: [
+        { id: 'a', text: 'Há riscos ou desvios relevantes que exigem atenção ou plano de ação, mas ainda há tempo de recuperar.' },
+        { id: 'b', text: 'O projeto foi cancelado definitivamente.' },
+        { id: 'c', text: 'Tudo está 100% adiantado sem nenhum risco.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Sinalizar "Amarelo" cedo mobiliza apoio antes que o problema se torne crítico ("Vermelho").',
+    },
+    {
+      conceptId: 'relatorios-status',
+      statement: 'Por que estruturar um relatório de status com resumo executivo logo no topo?',
+      options: [
+        { id: 'a', text: 'Permite que lideranças ocupadas entendam o essencial em 30 segundos antes de ler detalhes.' },
+        { id: 'b', text: 'Para evitar escrever quais são os bloqueios.' },
+        { id: 'c', text: 'Porque ninguém lê a primeira linha de um documento.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Comunicação executiva começa pela conclusão (BLUF — Bottom Line Up Front).',
+    },
+    {
+      conceptId: 'relatorios-status',
+      statement: 'Qual elemento transforma um relatório de status passivo em ferramenta de gestão ativa?',
+      options: [
+        { id: 'a', text: 'Listar claramente bloqueios com dono e data para destravamento.' },
+        { id: 'b', text: 'Usar apenas adjetivos vagos como "tudo caminhando".' },
+        { id: 'c', text: 'Omitir métricas e marcos acordados.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Explicitar pedidos de ajuda e responsáveis acelera decisões que dependem de fora da equipe.',
+    },
+  ],
+
+  'qualidade-entrega': [
+    {
+      conceptId: 'definition-of-done',
+      statement: 'O que é a Definition of Done (DoD / Definição de Concluído) em um time ágil?',
+      options: [
+        { id: 'a', text: 'Um acordo coletivo com critérios de qualidade que todo incremento deve cumprir para ser considerado pronto.' },
+        { id: 'b', text: 'A opinião individual de quem escreveu o código de que "na minha máquina funciona".' },
+        { id: 'c', text: 'Uma lista de desejos para o próximo ano.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A DoD garante transparência e padrão de qualidade consistente (ex.: testes, revisão, documentação, deploy).',
+    },
+    {
+      conceptId: 'definition-of-done',
+      statement: 'Qual a diferença entre "Critérios de Aceite" e "Definition of Done (DoD)"?',
+      options: [
+        { id: 'a', text: 'Critérios de aceite são específicos de cada história/item; a DoD vale para todos os itens entregues pelo time.' },
+        { id: 'b', text: 'São exatamente a mesma coisa com nomes diferentes.' },
+        { id: 'c', text: 'Critérios de aceite só existem após o deploy em produção.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Os critérios validam o comportamento da funcionalidade; a DoD assegura o padrão técnico e operacional global.',
+    },
+    {
+      conceptId: 'definition-of-done',
+      statement: 'Qual impacto negativo ocorre quando um time declara itens "prontos" sem cumprir a DoD?',
+      options: [
+        { id: 'a', text: 'Cria trabalho oculto não finalizado (testes pendentes, bugs, falta de deploy) que explode nas sprints seguintes.' },
+        { id: 'b', text: 'Aumenta a confiabilidade real do produto em produção.' },
+        { id: 'c', text: 'Elimina a necessidade de monitoramento.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Falsa sensação de conclusão mascara atrasos reais e reduz a previsibilidade da equipe.',
+    },
+    {
+      conceptId: 'definition-of-done',
+      statement: 'A Definition of Done deve ser estática para sempre ou pode evoluir?',
+      options: [
+        { id: 'a', text: 'Deve evoluir em retrospectivas conforme o time amadurece suas práticas e automações de qualidade.' },
+        { id: 'b', text: 'Nunca pode ser alterada depois da primeira semana da empresa.' },
+        { id: 'c', text: 'Deve mudar no meio de cada tarefa sem avisar o time.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Conforme testes e pipelines evoluem, a DoD eleva gradualmente a barra de qualidade do produto.',
+    },
+    {
+      conceptId: 'ci-cd',
+      statement: 'O que significa Integração Contínua (CI — Continuous Integration)?',
+      options: [
+        { id: 'a', text: 'Integrar alterações de código frequentemente no repositório principal com build e testes automatizados a cada envio.' },
+        { id: 'b', text: 'Juntar o trabalho de todos os desenvolvedores apenas uma vez a cada seis meses.' },
+        { id: 'c', text: 'Fazer deploy direto em produção sem executar nenhum teste.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'CI detecta conflitos e regressões minutos após a alteração, evitando longas crises de integração.',
+    },
+    {
+      conceptId: 'ci-cd',
+      statement: 'Qual a diferença entre Entrega Contínua (Continuous Delivery) e Implantação Contínua (Continuous Deployment)?',
+      options: [
+        { id: 'a', text: 'Na Entrega Contínua o código está sempre pronto para ir a produção com aprovação manual; na Implantação vai automaticamente.' },
+        { id: 'b', text: 'Entrega Contínua não usa testes automatizados.' },
+        { id: 'c', text: 'Implantação Contínua significa enviar o código por e-mail ao cliente.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Ambas mantêm o software implantável a qualquer momento, diferindo apenas no gatilho final de publicação.',
+    },
+    {
+      conceptId: 'ci-cd',
+      statement: 'Por que pipelines de CI/CD são estratégicos para gestão de projetos em startups?',
+      options: [
+        { id: 'a', text: 'Reduzem risco de deploys manuais, encurtam o ciclo de feedback com usuários e permitem entregas frequentes.' },
+        { id: 'b', text: 'Substituem a necessidade de conversar com clientes.' },
+        { id: 'c', text: 'Impedem o uso de feature flags.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Entregar lotes pequenos com frequência diminui o impacto de eventuais falhas e acelera validação.',
+    },
+    {
+      conceptId: 'ci-cd',
+      statement: 'Quando a esteira de CI falha (build vermelho), qual deve ser a atitude prioritária do time?',
+      options: [
+        { id: 'a', text: 'Investigar e corrigir rapidamente para manter a branch principal sempre saudável e implantável.' },
+        { id: 'b', text: 'Desligar os testes automatizados para o build ficar verde.' },
+        { id: 'c', text: 'Continuar empilhando novas features ignorando o erro por semanas.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Ignorar falhas de CI corrói a confiança nos testes e trava entregas urgentes quando mais se precisa.',
+    },
+    {
+      conceptId: 'divida-tecnica',
+      statement: 'O que é Dívida Técnica em um projeto de software?',
+      options: [
+        { id: 'a', text: 'O custo futuro de retrabalho gerado ao escolher soluções rápidas hoje em vez da melhor abordagem estrutural.' },
+        { id: 'b', text: 'Um empréstimo bancário feito para comprar computadores.' },
+        { id: 'c', text: 'Qualquer tarefa de design de interface.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Assim como uma dívida financeira, atalhos técnicos cobram "juros" em lentidão e bugs se não forem pagos.',
+    },
+    {
+      conceptId: 'divida-tecnica',
+      statement: 'Quando assumir dívida técnica de forma consciente faz sentido em uma startup?',
+      options: [
+        { id: 'a', text: 'Para validar uma hipótese crítica rapidamente no mercado, com plano claro de refatoração se vingar.' },
+        { id: 'b', text: 'Sempre, em 100% do código, sem nunca pagar ou documentar nada.' },
+        { id: 'c', text: 'Apenas para evitar escrever qualquer tipo de teste automatizado para sempre.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Dívida técnica deliberada é uma ferramenta de velocidade quando gerenciada com visibilidade e limite.',
+    },
+    {
+      conceptId: 'divida-tecnica',
+      statement: 'Como equilibrar entrega de novas funcionalidades e pagamento de dívida técnica no roadmap?',
+      options: [
+        { id: 'a', text: 'Tornar a dívida visível no backlog, priorizando itens que mais travam velocidade, estabilidade ou segurança.' },
+        { id: 'b', text: 'Parar todo o negócio por um ano para reescrever tudo do zero sem critério.' },
+        { id: 'c', text: 'Proibir a engenharia de mencionar problemas estruturais.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Reservar capacidade contínua para dívidas de alto impacto mantém o ritmo sustentável de entregas.',
+    },
+    {
+      conceptId: 'code-review',
+      statement: 'Além de encontrar bugs, qual é outro grande benefício do Code Review (revisão de código) no time?',
+      options: [
+        { id: 'a', text: 'Compartilhar conhecimento da arquitetura, manter padrão do código e elevar a qualidade coletiva.' },
+        { id: 'b', text: 'Atrasar entregas propositalmente por vaidade técnica.' },
+        { id: 'c', text: 'Substituir completamente a necessidade de testes em produção.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Revisões reduzem silos individuais ("fator ônibus") e disseminam boas práticas entre pares.',
+    },
+    {
+      conceptId: 'code-review',
+      statement: 'Qual boa prática torna um Pull Request (PR) muito mais rápido e eficaz de revisar?',
+      options: [
+        { id: 'a', text: 'Enviar PRs pequenos e focados em um objetivo, com descrição clara do contexto e como testar.' },
+        { id: 'b', text: 'Acumular 5.000 linhas alteradas de 10 assuntos diferentes em um único PR.' },
+        { id: 'c', text: 'Enviar código sem rodar linter ou testes locais.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'PRs pequenos recebem feedback mais cuidadoso e reduzem drasticamente o tempo de ciclo até o merge.',
+    },
+    {
+      conceptId: 'code-review',
+      statement: 'Como deve ser o tom de comentários em uma revisão de código saudável?',
+      options: [
+        { id: 'a', text: 'Construtivo, focado no código e nos riscos, diferenciando sugestões opcionais de bloqueios reais.' },
+        { id: 'b', text: 'Agressivo contra a pessoa autora do código.' },
+        { id: 'c', text: 'Aprovar tudo em 2 segundos sem ler nenhuma linha.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Feedback respeitoso e objetivo fortalece a colaboração sem travar o fluxo por preferências estilísticas menores.',
+    },
+  ],
+
+  'encerramento-melhoria': [
+    {
+      conceptId: 'licoes-aprendidas',
+      statement: 'Qual é o melhor momento para registrar Lições Aprendidas em um projeto?',
+      options: [
+        { id: 'a', text: 'Ao longo de todo o projeto (ao fim de ciclos/marcos) e consolidando no encerramento formal.' },
+        { id: 'b', text: 'Apenas cinco anos depois, se alguém ainda lembrar.' },
+        { id: 'c', text: 'Somente quando o projeto foi um fracasso total.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Registrar aprendizados enquanto estão frescos evita esquecimentos e melhora projetos simultâneos.',
+    },
+    {
+      conceptId: 'licoes-aprendidas',
+      statement: 'O que transforma uma lista de lições aprendidas em melhoria real para a organização?',
+      options: [
+        { id: 'a', text: 'Definir recomendações acionáveis, atualizar processos/templates e compartilhar com outras equipes.' },
+        { id: 'b', text: 'Salvar um arquivo genérico em uma pasta privada que ninguém abre.' },
+        { id: 'c', text: 'Anotar apenas elogios vagos sem causa raiz.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Lições aprendidas só geram valor quando mudam hábitos, checklists ou critérios em ciclos futuros.',
+    },
+    {
+      conceptId: 'licoes-aprendidas',
+      statement: 'Em uma reunião de lições aprendidas, quais perspectivas devem ser coletadas?',
+      options: [
+        { id: 'a', text: 'Tanto o que funcionou bem (para repetir) quanto o que gerou atrito ou desvio (para ajustar).' },
+        { id: 'b', text: 'Apenas a visão da diretoria sobre faturamento.' },
+        { id: 'c', text: 'Somente reclamações pessoais sem contexto técnico.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Entender sucessos e falhas de processo cria uma visão equilibrada do desempenho da equipe.',
+    },
+    {
+      conceptId: 'licoes-aprendidas',
+      statement: 'Por que envolver representantes de diferentes áreas (produto, engenharia, operação) no encerramento?',
+      options: [
+        { id: 'a', text: 'Porque problemas de ponta a ponta costumam surgir nas interfaces e handoffs entre equipes.' },
+        { id: 'b', text: 'Para tornar a reunião longa e sem foco.' },
+        { id: 'c', text: 'Para terceirizar a responsabilidade da entrega.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Cada área enxerga gargalos que passam despercebidos dentro de um único silo.',
+    },
+    {
+      conceptId: 'post-mortem',
+      statement: 'Qual é o princípio central de um "Blameless Post-mortem" (análise pós-incidente livre de culpa)?',
+      options: [
+        { id: 'a', text: 'Assumir que pessoas agiram com boa intenção dadas as informações da hora, investigando falhas de sistema e processo.' },
+        { id: 'b', text: 'Encontrar rapidamente um culpado individual para punir e encerrar o assunto.' },
+        { id: 'c', text: 'Fingir que o incidente nunca aconteceu.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Ambientes punitivos fazem pessoas esconderem erros; foco sistêmico previne que a falha se repita.',
+    },
+    {
+      conceptId: 'post-mortem',
+      statement: 'Quais seções são essenciais em um bom documento de Post-mortem?',
+      options: [
+        { id: 'a', text: 'Resumo do impacto, linha do tempo factual, causas-raiz contribuintes, o que funcionou e ações preventivas com dono.' },
+        { id: 'b', text: 'Apenas o nome do desenvolvedor que fez o último commit.' },
+        { id: 'c', text: 'Capturas de tela sem explicação nem plano de ação.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'A linha do tempo e ações concretas com prazo transformam incidentes caros em resiliência operacional.',
+    },
+    {
+      conceptId: 'post-mortem',
+      statement: 'Por que a técnica dos "5 Porquês" é útil durante um post-mortem?',
+      options: [
+        { id: 'a', text: 'Ajuda a ir além do sintoma imediato até identificar fragilidades de processo, automação ou monitoramento.' },
+        { id: 'b', text: 'Serve para interrogar funcionários até alguém pedir demissão.' },
+        { id: 'c', text: 'Obriga o time a escrever cinco documentos duplicados.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Investigar causas profundas evita correções superficiais que deixam a mesma falha ocorrer novamente.',
+    },
+    {
+      conceptId: 'post-mortem',
+      statement: 'O que garante que as ações definidas em um post-mortem sejam realmente executadas?',
+      options: [
+        { id: 'a', text: 'Transformar ações prioritárias em itens reais no backlog com responsável, prioridade e acompanhamento.' },
+        { id: 'b', text: 'Deixar todas como "bom ter algum dia" fora de qualquer quadro.' },
+        { id: 'c', text: 'Esperar o próximo incidente igual acontecer para lembrar.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Sem entrar no fluxo real de trabalho do time, aprendizados de post-mortem ficam só no papel.',
+    },
+    {
+      conceptId: 'gestao-conhecimento',
+      statement: 'Por que a Gestão do Conhecimento é crítica em startups e equipes de projeto?',
+      options: [
+        { id: 'a', text: 'Evita dependência de "heróis individuais", acelera onboarding e preserva o porquê das decisões.' },
+        { id: 'b', text: 'Serve apenas para cumprir formalidade sem uso prático.' },
+        { id: 'c', text: 'Substitui completamente a comunicação entre colegas.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Quando o conhecimento sai apenas da cabeça das pessoas para uma base viva, o time escala com segurança.',
+    },
+    {
+      conceptId: 'gestao-conhecimento',
+      statement: 'O que torna uma base de conhecimento (wiki/Confluence/Notion) realmente utilizada pela equipe?',
+      options: [
+        { id: 'a', text: 'Estrutura clara e pesquisável, documentos concisos, donos definidos e atualização no fluxo de trabalho.' },
+        { id: 'b', text: 'Milhares de páginas desatualizadas sem índice nem dono.' },
+        { id: 'c', text: 'Restringir leitura apenas à liderança.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Documentação confiável e fácil de achar economiza horas de perguntas repetidas no chat.',
+    },
+    {
+      conceptId: 'gestao-conhecimento',
+      statement: 'Para que servem os ADRs (Architecture Decision Records) ou registros de decisão de produto?',
+      options: [
+        { id: 'a', text: 'Registrar o contexto, as alternativas avaliadas e os motivos de uma escolha importante no momento em que foi feita.' },
+        { id: 'b', text: 'Substituir contratos com fornecedores.' },
+        { id: 'c', text: 'Listar apenas tarefas concluídas no dia.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Entender os trade-offs passados impede que o time refaça debates antigos ou quebre premissas sem saber.',
+    },
+    {
+      conceptId: 'pivot',
+      statement: 'O que diferencia um "Pivot" estratégico de simplesmente desistir ou mudar tudo por impulso?',
+      options: [
+        { id: 'a', text: 'É uma mudança estruturada de uma hipótese do modelo de negócio guiada por evidências de aprendizado.' },
+        { id: 'b', text: 'É trocar de ideia toda segunda-feira sem falar com clientes.' },
+        { id: 'c', text: 'É encerrar definitivamente as atividades da empresa.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Ao pivotar, a startup mantém um pé no aprendizado validado enquanto testa um novo vetor de crescimento.',
+    },
+    {
+      conceptId: 'pivot',
+      statement: 'Qual é um exemplo de "Pivot de Segmento de Clientes" (Customer Segment Pivot)?',
+      options: [
+        { id: 'a', text: 'Perceber que o produto resolve uma dor muito maior para clínicas médicas do que para academias e redirecionar o foco.' },
+        { id: 'b', text: 'Mudar apenas a fonte do logotipo mantendo o mesmo público sem tração.' },
+        { id: 'c', text: 'Aumentar o gasto em anúncios ignorando baixa retenção.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Às vezes a solução entrega valor real, mas para um perfil de cliente diferente do imaginado inicialmente.',
+    },
+    {
+      conceptId: 'pivot',
+      statement: 'Qual sinal costuma indicar que chegou a hora de considerar seriamente um pivot?',
+      options: [
+        { id: 'a', text: 'Múltiplos experimentos bem executados não melhoram retenção, engajamento ou economia unitária do modelo atual.' },
+        { id: 'b', text: 'Um único cliente pediu uma alteração visual na primeira semana.' },
+        { id: 'c', text: 'O produto está crescendo organicamente com alta retenção e receita.' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Quando os experimentos mostram estagnação persistente nos motores de valor, perseverar sem mudar queima runway.',
+    },
+  ],
 };
 
 function buildRotatedVariants(moduleSlug: string, pool: PoolQuestion[]): AssessmentVariantDoc[] {

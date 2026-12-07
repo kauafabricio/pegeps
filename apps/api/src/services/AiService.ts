@@ -12,6 +12,8 @@ export interface AdaptTrailAiInput {
   user: UserEntity;
   context: string;
   remainingModules: ModuleEntity[];
+  completedModules?: ModuleEntity[];
+  targetCount?: number;
 }
 
 export interface AdaptTrailModuleDecision {
@@ -93,9 +95,69 @@ export function sanitizeModuleJustificativa(raw: unknown, moduleId: string): str
 
 const MAX_JUSTIFICATION_LENGTH_SAFE = MAX_JUSTIFICATIVA_LENGTH;
 
+export function buildAdaptTrailPrompt(input: AdaptTrailAiInput): string {
+  const targetCount =
+    input.targetCount ?? Math.min(TRAIL_MODULES_COUNT, input.remainingModules.length);
+  const completedModules = input.completedModules ?? [];
+  const profileSummary = {
+    cargo: input.user.profile.jobTitle ?? 'Não informado',
+    estagioStartup: input.user.profile.startupStage ?? 'Não informado',
+    estiloEstudo: input.user.profile.learningStyle ?? 'Não informado',
+  };
+
+  const catalogPayload = input.remainingModules.map((m) => ({
+    id: m.id,
+    slug: m.slug,
+    title: m.title,
+    description: m.description,
+    concepts: m.concepts.map((c) => c.name),
+  }));
+
+  const completedPayload = completedModules.map((m) => ({
+    id: m.id,
+    slug: m.slug,
+    title: m.title,
+  }));
+
+  const selectionRule =
+    targetCount === input.remainingModules.length
+      ? `2. Em "modules", inclua e ordene TODOS os ${targetCount} módulos listados em "Módulos disponíveis", sem omitir e sem repetir nenhum ID, do mais urgente/relevante para o contexto do usuário até o último (a trilha completa no grafo sempre possui ${TRAIL_MODULES_COUNT} módulos fixos).`
+      : `2. Em "modules", selecione EXATAMENTE ${targetCount} módulos dentre os ${input.remainingModules.length} listados em "Módulos disponíveis" (sem ultrapassar ${targetCount}, sem omitir e sem repetir nenhum ID), ordenados do mais urgente/relevante para o contexto do usuário até o último (a trilha completa no grafo sempre possui ${TRAIL_MODULES_COUNT} módulos fixos).`;
+
+  const promptLines = [
+    'Você é um especialista em gestão de projetos em startups na plataforma Pegeps.',
+    'Sua tarefa é selecionar e ordenar módulos DO CATÁLOGO atual disponível no banco de dados (sem criar novos módulos nem alterar IDs) para atender à realidade e dores do usuário, explicando o porquê de cada escolha.',
+    '',
+    `Perfil do usuário: ${JSON.stringify(profileSummary)}`,
+    `Contexto e dores do usuário: "${input.context}"`,
+  ];
+
+  if (completedPayload.length > 0) {
+    promptLines.push(
+      `Módulos já concluídos pelo usuário (NÃO inclua estes na resposta): ${JSON.stringify(completedPayload)}`,
+    );
+  }
+
+  promptLines.push(
+    '',
+    `Módulos disponíveis no banco de dados (NÃO concluídos, total de ${input.remainingModules.length}): ${JSON.stringify(catalogPayload)}`,
+    '',
+    'Regras estritas:',
+    '1. Responda EXCLUSIVAMENTE com JSON válido no formato: {"title": string, "description": string, "modules": [{"moduleId": string, "justificativa": string}]}.',
+    selectionRule,
+    '3. Escreva "title" (até 80 chars) e "description" (até 250 chars) em português do Brasil, de forma clara e motivadora.',
+    '4. Para cada item em "modules", escreva "justificativa" com no máximo 200 caracteres, em 1 a 2 frases, com tom claro, descontraído e sem jargão, personalizada para o contexto e perfil do usuário (nada genérico).',
+    '   Exemplo de tom: "Você quer migrar para dados, então começar por SQL te dá a base certa."',
+    '5. NÃO use emojis, emoticons ou símbolos decorativos em nenhum campo ("title", "description" ou "justificativa"). Escreva apenas texto puro.',
+  );
+
+  return promptLines.join('\n');
+}
+
 export class GeminiTrailAdapterAI implements TrailAdapterAI {
   async adaptTrail(input: AdaptTrailAiInput): Promise<AdaptTrailAiOutput> {
-    const prompt = this.buildPrompt(input.user, input.context, input.remainingModules);
+    const targetCount = input.targetCount ?? Math.min(TRAIL_MODULES_COUNT, input.remainingModules.length);
+    const prompt = buildAdaptTrailPrompt({ ...input, targetCount });
     const remainingIdsSet = new Set(input.remainingModules.map((m) => m.id));
 
     return generateGeminiJson<AdaptTrailAiOutput>(prompt, (raw) => {
@@ -114,9 +176,9 @@ export class GeminiTrailAdapterAI implements TrailAdapterAI {
         });
       }
 
-      if (modules.length !== input.remainingModules.length) {
+      if (modules.length !== targetCount) {
         throw new Error(
-          `A IA deve ordenar todos os ${input.remainingModules.length} módulos disponíveis (recebido: ${modules.length}).`,
+          `A IA deve selecionar exatamente ${targetCount} módulo(s) dentre os disponíveis (recebido: ${modules.length}).`,
         );
       }
 
@@ -128,42 +190,5 @@ export class GeminiTrailAdapterAI implements TrailAdapterAI {
         modules,
       };
     });
-  }
-
-  private buildPrompt(
-    user: UserEntity,
-    context: string,
-    remainingModules: ModuleEntity[],
-  ): string {
-    const profileSummary = {
-      cargo: user.profile.jobTitle ?? 'Não informado',
-      estagioStartup: user.profile.startupStage ?? 'Não informado',
-      estiloEstudo: user.profile.learningStyle ?? 'Não informado',
-    };
-
-    const catalogPayload = remainingModules.map((m) => ({
-      id: m.id,
-      title: m.title,
-      description: m.description,
-      concepts: m.concepts.map((c) => c.name),
-    }));
-
-    return [
-      'Você é um especialista em gestão de projetos em startups na plataforma Pegeps.',
-      'Sua tarefa é ordenar e selecionar módulos DO CATÁLOGO abaixo (sem criar novos módulos nem alterar IDs) para atender à realidade e dores do usuário, explicando o porquê de cada escolha.',
-      '',
-      `Perfil do usuário: ${JSON.stringify(profileSummary)}`,
-      `Contexto e dores do usuário: "${context}"`,
-      '',
-      `Módulos disponíveis (NÃO concluídos): ${JSON.stringify(catalogPayload)}`,
-      '',
-      'Regras estritas:',
-      '1. Responda EXCLUSIVAMENTE com JSON válido no formato: {"title": string, "description": string, "modules": [{"moduleId": string, "justificativa": string}]}.',
-      `2. Em "modules", inclua TODOS os ${remainingModules.length} módulos listados em "Módulos disponíveis", sem omitir e sem repetir nenhum ID, ordenados do mais urgente/relevante para o contexto do usuário até o último (a trilha completa no grafo sempre possui ${TRAIL_MODULES_COUNT} módulos fixos).`,
-      '3. Escreva "title" (até 80 chars) e "description" (até 250 chars) em português do Brasil, de forma clara e motivadora.',
-      '4. Para cada item em "modules", escreva "justificativa" com no máximo 200 caracteres, em 1 a 2 frases, com tom claro, descontraído e sem jargão, personalizada para o contexto e perfil do usuário (nada genérico).',
-      '   Exemplo de tom: "Você quer migrar para dados, então começar por SQL te dá a base certa."',
-      '5. NÃO use emojis, emoticons ou símbolos decorativos em nenhum campo ("title", "description" ou "justificativa"). Escreva apenas texto puro.',
-    ].join('\n');
   }
 }
