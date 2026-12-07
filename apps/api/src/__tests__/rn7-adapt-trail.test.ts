@@ -428,4 +428,90 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
       service.adaptWithAi(userId, 'Quero mais módulos após concluir todos os 10.'),
     ).rejects.toBeInstanceOf(ConflictError);
   });
+
+  it('coloca o módulo de fundamentos (fundamentos-gp) sempre como primeiro mesmo se a IA retorná-lo por último', async () => {
+    const fundamentosMod = await ModuleModel.create({
+      slug: 'fundamentos-gp',
+      title: 'Fundamentos de Gestão de Projetos',
+      description: 'Base de gestão de projetos.',
+      order: 6,
+      concepts: [{ id: 'ciclo-de-vida', name: 'Ciclo de vida do projeto' }],
+    });
+    const extraMiddleModules = await Promise.all(
+      [7, 8, 9].map((order) =>
+        ModuleModel.create({
+          slug: `mod-${order}`,
+          title: `Módulo ${order}`,
+          description: `Desc ${order}`,
+          order,
+          concepts: [{ id: `c-${order}`, name: `Conceito ${order}` }],
+        }),
+      ),
+    );
+    const encerramentoMod = await ModuleModel.create({
+      slug: 'encerramento-melhoria',
+      title: 'Encerramento e Melhoria Contínua',
+      description: 'Encerramento de ciclos.',
+      order: 10,
+      concepts: [{ id: 'post-mortem', name: 'Post-mortem sem culpa' }],
+    });
+
+    for (const id of [mod2Id, mod3Id, mod4Id, mod5Id]) {
+      await progressRepo.markModuleCompleted(userId, id);
+    }
+
+    const fundamentosId = fundamentosMod._id.toString();
+    const [mod7Id, mod8Id, mod9Id] = extraMiddleModules.map((m) => m._id.toString());
+    const encerramentoId = encerramentoMod._id.toString();
+
+    const aiReturningFundamentosLast: TrailAdapterAI = {
+      adaptTrail: vi.fn().mockImplementation(async (input: AdaptTrailAiInput) => {
+        const prompt = buildAdaptTrailPrompt(input);
+        expect(prompt).toContain('fundamentos-gp');
+        expect(prompt).toContain('PRIMEIRO item em "modules"');
+        return {
+          title: 'Trilha Reordenada com Fundamentos',
+          description: 'Mesmo se a IA enviar fundamentos por último, ele sobe para primeiro.',
+          modules: [
+            { moduleId: encerramentoId, justificativa: 'Encerramento de projetos.' },
+            { moduleId: mod9Id, justificativa: 'Qualidade e entrega.' },
+            { moduleId: mod8Id, justificativa: 'Execução e controle.' },
+            { moduleId: mod7Id, justificativa: 'Planejamento e estimativas.' },
+            { moduleId: fundamentosId, justificativa: 'Base de gestão de projetos.' },
+          ],
+        };
+      }),
+    };
+
+    const service = new AdaptTrailService(
+      userRepo,
+      trailRepo,
+      moduleRepo,
+      progressRepo,
+      adaptationRepo,
+      aiReturningFundamentosLast,
+    );
+    const trailService = new TrailService(userRepo, trailRepo, moduleRepo, progressRepo);
+
+    const result = await service.adaptWithAi(
+      userId,
+      'Quero aprender encerramento, qualidade e fundamentos de gestão de projetos.',
+    );
+
+    expect(result.trail.moduleIds).toHaveLength(TRAIL_MODULES_COUNT);
+    expect(result.trail.moduleIds).toEqual([
+      fundamentosId,
+      encerramentoId,
+      mod9Id,
+      mod8Id,
+      mod7Id,
+    ]);
+    expect(result.trail.firstStep).toBe('Começar por Fundamentos de Gestão de Projetos');
+
+    const graph = await trailService.getActiveTrailGraph(userId);
+    expect(graph.modules[0].slug).toBe('fundamentos-gp');
+    expect(graph.modules[0].status).toBe(ModuleStatus.Desbloqueado);
+    expect(graph.modules[1].slug).toBe('encerramento-melhoria');
+    expect(graph.modules[1].status).toBe(ModuleStatus.Bloqueado);
+  });
 });

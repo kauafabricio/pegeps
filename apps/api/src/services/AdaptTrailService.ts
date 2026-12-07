@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { ADAPTATION_COOLDOWN_DAYS, TRAIL_MODULES_COUNT, TrailKind } from '../domain/index.js';
+import {
+  ADAPTATION_COOLDOWN_DAYS,
+  FOUNDATION_MODULE_SLUGS,
+  TRAIL_MODULES_COUNT,
+  TrailKind,
+} from '../domain/index.js';
 import {
   BadGatewayError,
   ConflictError,
@@ -167,12 +172,27 @@ export class AdaptTrailService {
         );
       }
 
+      const foundationIdSet = new Set(
+        remainingModules
+          .filter((m) =>
+            (FOUNDATION_MODULE_SLUGS as readonly string[]).includes(m.slug),
+          )
+          .map((m) => m.id),
+      );
+      const orderedModules =
+        foundationIdSet.size > 0
+          ? [
+              ...validatedModules.filter((m) => foundationIdSet.has(m.moduleId)),
+              ...validatedModules.filter((m) => !foundationIdSet.has(m.moduleId)),
+            ]
+          : validatedModules;
+
       aiResult = {
         title: stripEmojis(parsed.title) || 'Trilha personalizada',
         description:
           stripEmojis(parsed.description) ||
           'Sequência de módulos adaptada para o seu momento atual.',
-        modules: validatedModules,
+        modules: orderedModules,
       };
     } catch (err) {
       if (err instanceof BadGatewayError) {

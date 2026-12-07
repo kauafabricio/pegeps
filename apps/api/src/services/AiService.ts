@@ -149,6 +149,7 @@ export function buildAdaptTrailPrompt(input: AdaptTrailAiInput): string {
     '4. Para cada item em "modules", escreva "justificativa" com no máximo 200 caracteres, em 1 a 2 frases, com tom claro, descontraído e sem jargão, personalizada para o contexto e perfil do usuário (nada genérico).',
     '   Exemplo de tom: "Você quer migrar para dados, então começar por SQL te dá a base certa."',
     '5. NÃO use emojis, emoticons ou símbolos decorativos em nenhum campo ("title", "description" ou "justificativa"). Escreva apenas texto puro.',
+    '6. REGRA DE ORDEM PEDAGÓGICA: se o módulo de fundamentos ("fundamentos-gp" — Fundamentos de Gestão de Projetos) estiver entre os selecionados, ele DEVE aparecer sempre como o PRIMEIRO item em "modules" (nunca por último). Módulos de encerramento ("encerramento-melhoria") não devem vir antes de fundamentos.',
   );
 
   return promptLines.join('\n');

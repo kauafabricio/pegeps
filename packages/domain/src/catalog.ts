@@ -136,3 +136,6 @@ export const TRAIL_MODULES_COUNT = 5;
 export const DIAGNOSTIC_CONCEPT_IDS = ['mvp', 'validacao-hipoteses', 'rice'] as const;
 
 export type DiagnosticConceptId = (typeof DIAGNOSTIC_CONCEPT_IDS)[number];
+
+/** Módulos introdutórios/de fundamentos que devem vir sempre em primeiro lugar na sequência. */
+export const FOUNDATION_MODULE_SLUGS = ['fundamentos-gp'] as const;
