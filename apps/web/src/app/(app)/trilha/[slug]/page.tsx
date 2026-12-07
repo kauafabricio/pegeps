@@ -1,8 +1,9 @@
 'use client';
 
 import { use } from 'react';
-import { useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { ModuleStatus } from '@pegeps/domain';
 import { useActiveTrail } from '@/features/trail/hooks/useActiveTrail';
 import { TutorChat } from '@/features/tutor/components/TutorChat';
 import { SkeletonCard } from '@/components/ui/Skeleton';
@@ -33,6 +34,12 @@ export default function TrilhaModulePage({ params }: TrilhaModulePageProps) {
     return <SkeletonCard lines={5} />;
   }
 
+  if (data && !mod) {
+    notFound();
+  }
+
+  const isConcluded = mod?.status === ModuleStatus.Concluido;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -42,10 +49,11 @@ export default function TrilhaModulePage({ params }: TrilhaModulePageProps) {
         {mod && (
           <Button
             size="sm"
-            disabled={mod.status === 'bloqueado'}
+            variant={isConcluded ? 'secondary' : 'primary'}
+            disabled={mod.status === ModuleStatus.Bloqueado}
             onClick={() => handleGoToAssessment(mod.moduleId)}
           >
-            Responder a avaliação
+            {isConcluded ? 'Revisar avaliação' : 'Responder a avaliação'}
           </Button>
         )}
       </div>

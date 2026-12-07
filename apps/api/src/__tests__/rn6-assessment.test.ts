@@ -140,4 +140,46 @@ describe('RN6 — Avaliações (7/10, rotação de variantes, desbloqueio)', () 
     expect(passResult.completedCount).toBe(1);
     expect(passResult.nextModule?.id).toBe(mod2Id);
   });
+
+  it('bloqueia revisão de módulo não concluído e retorna revisão completa da tentativa aprovada', async () => {
+    await expect(service.reviewAssessment(userId, mod1Id)).rejects.toMatchObject({
+      code: 'ASSESSMENT_NOT_COMPLETED',
+    });
+
+    // Primeira tentativa reprovada (v1)
+    const start1 = await service.startAssessment(userId, mod1Id);
+    await service.submitAssessment(userId, mod1Id, {
+      variantId: start1.variantId,
+      answers: start1.questions.map((q, idx) => ({
+        questionId: q.id,
+        selectedOptionId: idx < 5 ? 'a' : 'b',
+      })),
+    });
+
+    // Segunda tentativa aprovada (v2) com 8/10
+    const start2 = await service.startAssessment(userId, mod1Id);
+    await service.submitAssessment(userId, mod1Id, {
+      variantId: start2.variantId,
+      answers: start2.questions.map((q, idx) => ({
+        questionId: q.id,
+        selectedOptionId: idx < 8 ? 'a' : 'c',
+      })),
+    });
+
+    const review = await service.reviewAssessment(userId, mod1Id);
+    expect(review.moduleId).toBe(mod1Id);
+    expect(review.variantId).toBe('v2');
+    expect(review.passed).toBe(true);
+    expect(review.correctCount).toBe(8);
+    expect(review.scorePercentage).toBe(80);
+    expect(review.attemptsCount).toBe(2);
+    expect(review.questions).toHaveLength(10);
+    expect(review.questions[0].selectedOptionId).toBe('a');
+    expect(review.questions[0].correctOptionId).toBe('a');
+    expect(review.questions[0].isCorrect).toBe(true);
+    expect(review.questions[9].selectedOptionId).toBe('c');
+    expect(review.questions[9].correctOptionId).toBe('a');
+    expect(review.questions[9].isCorrect).toBe(false);
+    expect(review.questions[9].explanation).toBe('Explicação padrão.');
+  });
 });

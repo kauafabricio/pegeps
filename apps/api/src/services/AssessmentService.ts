@@ -72,6 +72,35 @@ export interface SubmittedAssessmentResult {
   }>;
 }
 
+export interface AssessmentReviewQuestion {
+  questionId: string;
+  statement: string;
+  conceptId: string;
+  conceptName: string;
+  options: Array<{ id: string; text: string }>;
+  selectedOptionId: string;
+  correctOptionId: string;
+  isCorrect: boolean;
+  explanation: string;
+}
+
+export interface AssessmentReviewResult {
+  moduleId: string;
+  moduleTitle: string;
+  moduleSlug: string;
+  variantId: string;
+  passed: boolean;
+  correctCount: number;
+  totalQuestions: number;
+  scorePercentage: number;
+  passThreshold: number;
+  attemptsCount: number;
+  completedAt: string;
+  demonstratedConcepts: Array<{ id: string; name: string; feedback?: string }>;
+  conceptFeedback: ConceptResultFeedback[];
+  questions: AssessmentReviewQuestion[];
+}
+
 export class AssessmentService {
   constructor(
     private readonly userRepo: UserRepository,
@@ -170,51 +199,15 @@ export class AssessmentService {
       );
     }
 
-    let correctCount = 0;
-    const conceptNameById = new Map(unlocked.concepts.map((c) => [c.id, c.name]));
-    const conceptStats = new Map<
-      string,
-      { total: number; correct: number; correctExp?: string; missedExp?: string; anyExp?: string }
-    >();
-
-    const questionFeedback = variant.questions.map((q) => {
-      const selected = answerMap.get(q.id);
-      if (!selected || !q.options.some((o) => o.id === selected)) {
-        throw new ValidationError(`Resposta inválida para a questão ${q.id}.`);
-      }
-
-      const isCorrect = selected === q.correctOptionId;
-      if (isCorrect) {
-        correctCount += 1;
-      }
-
-      const prev = conceptStats.get(q.conceptId) ?? { total: 0, correct: 0 };
-      conceptStats.set(q.conceptId, {
-        total: prev.total + 1,
-        correct: prev.correct + (isCorrect ? 1 : 0),
-        correctExp: prev.correctExp ?? (isCorrect ? q.explanation : undefined),
-        missedExp: prev.missedExp ?? (!isCorrect ? q.explanation : undefined),
-        anyExp: prev.anyExp ?? q.explanation,
-      });
-
-      return {
-        questionId: q.id,
-        conceptId: q.conceptId,
-        conceptName: conceptNameById.get(q.conceptId) ?? q.conceptId,
-        isCorrect,
-        correctOptionId: q.correctOptionId,
-        explanation: q.explanation,
-      };
-    });
-
-    const passed = correctCount >= ASSESSMENT_PASS_THRESHOLD;
+    const evaluation = this.evaluateVariantAnswers(variant, answerMap, unlocked.concepts, true);
+    const passed = evaluation.correctCount >= ASSESSMENT_PASS_THRESHOLD;
 
     await this.assessmentRepo.createAttempt({
       userId,
       moduleId,
       variantId: variant.variantId,
       answers: input.answers,
-      correctCount,
+      correctCount: evaluation.correctCount,
       passed,
     });
 
@@ -226,7 +219,139 @@ export class AssessmentService {
     const nextUnlocked = updatedModules.find((m) => m.status === ModuleStatus.Desbloqueado);
     const completedCount = updatedModules.filter((m) => m.status === ModuleStatus.Concluido).length;
 
-    const conceptFeedback: ConceptResultFeedback[] = unlocked.concepts
+    return {
+      passed,
+      correctCount: evaluation.correctCount,
+      totalQuestions: variant.questions.length,
+      scorePercentage: evaluation.scorePercentage,
+      passThreshold: ASSESSMENT_PASS_THRESHOLD,
+      moduleTitle: unlocked.title,
+      demonstratedConcepts: evaluation.demonstratedConcepts,
+      conceptFeedback: evaluation.conceptFeedback,
+      nextModule: nextUnlocked ? { id: nextUnlocked.moduleId, title: nextUnlocked.title } : null,
+      completedCount,
+      totalModules: updatedModules.length,
+      questionFeedback: evaluation.questionFeedback,
+    };
+  }
+
+  async reviewAssessment(userId: string, moduleId: string): Promise<AssessmentReviewResult> {
+    const derived = await this.getUserDerivedModules(userId);
+    const target = derived.find((m) => m.moduleId === moduleId);
+    if (!target) {
+      throw new NotFoundError('Módulo não faz parte da sua trilha ativa.');
+    }
+    if (target.status !== ModuleStatus.Concluido) {
+      throw new ForbiddenError(
+        'Apenas módulos concluídos podem ter a avaliação revisada.',
+        'ASSESSMENT_NOT_COMPLETED',
+      );
+    }
+
+    const attempts = await this.assessmentRepo.findAttemptsByUserAndModule(userId, moduleId);
+    const attempt = attempts.filter((a) => a.passed).at(-1) ?? attempts.at(-1);
+    if (!attempt) {
+      throw new NotFoundError('Nenhuma tentativa registrada para este módulo.', 'ATTEMPT_NOT_FOUND');
+    }
+
+    const bank = await this.assessmentRepo.findBankByModuleId(moduleId);
+    const variant = bank?.variants.find((v) => v.variantId === attempt.variantId);
+    if (!variant) {
+      throw new NotFoundError('Banco de avaliações não encontrado para esta tentativa.');
+    }
+
+    const answerMap = new Map<string, string>();
+    for (const ans of attempt.answers) {
+      answerMap.set(ans.questionId, ans.selectedOptionId);
+    }
+
+    const evaluation = this.evaluateVariantAnswers(variant, answerMap, target.concepts, false);
+
+    return {
+      moduleId: target.moduleId,
+      moduleTitle: target.title,
+      moduleSlug: target.slug,
+      variantId: variant.variantId,
+      passed: attempt.passed,
+      correctCount: evaluation.correctCount,
+      totalQuestions: variant.questions.length,
+      scorePercentage: evaluation.scorePercentage,
+      passThreshold: ASSESSMENT_PASS_THRESHOLD,
+      attemptsCount: attempts.length,
+      completedAt: attempt.createdAt.toISOString(),
+      demonstratedConcepts: evaluation.demonstratedConcepts,
+      conceptFeedback: evaluation.conceptFeedback,
+      questions: evaluation.reviewQuestions,
+    };
+  }
+
+  private evaluateVariantAnswers(
+    variant: AssessmentVariantDoc,
+    answerMap: Map<string, string>,
+    concepts: ModuleWithStatus['concepts'],
+    strictValidation: boolean,
+  ): {
+    correctCount: number;
+    scorePercentage: number;
+    questionFeedback: SubmittedAssessmentResult['questionFeedback'];
+    reviewQuestions: AssessmentReviewQuestion[];
+    conceptFeedback: ConceptResultFeedback[];
+    demonstratedConcepts: Array<{ id: string; name: string; feedback?: string }>;
+  } {
+    let correctCount = 0;
+    const conceptNameById = new Map(concepts.map((c) => [c.id, c.name]));
+    const conceptStats = new Map<
+      string,
+      { total: number; correct: number; correctExp?: string; missedExp?: string; anyExp?: string }
+    >();
+
+    const reviewQuestions: AssessmentReviewQuestion[] = [];
+    const questionFeedback: SubmittedAssessmentResult['questionFeedback'] = [];
+
+    for (const q of variant.questions) {
+      const selected = answerMap.get(q.id) ?? '';
+      if (strictValidation && (!selected || !q.options.some((o) => o.id === selected))) {
+        throw new ValidationError(`Resposta inválida para a questão ${q.id}.`);
+      }
+
+      const isCorrect = selected === q.correctOptionId;
+      if (isCorrect) {
+        correctCount += 1;
+      }
+
+      const conceptName = conceptNameById.get(q.conceptId) ?? q.conceptId;
+      const prev = conceptStats.get(q.conceptId) ?? { total: 0, correct: 0 };
+      conceptStats.set(q.conceptId, {
+        total: prev.total + 1,
+        correct: prev.correct + (isCorrect ? 1 : 0),
+        correctExp: prev.correctExp ?? (isCorrect ? q.explanation : undefined),
+        missedExp: prev.missedExp ?? (!isCorrect ? q.explanation : undefined),
+        anyExp: prev.anyExp ?? q.explanation,
+      });
+
+      questionFeedback.push({
+        questionId: q.id,
+        conceptId: q.conceptId,
+        conceptName,
+        isCorrect,
+        correctOptionId: q.correctOptionId,
+        explanation: q.explanation,
+      });
+
+      reviewQuestions.push({
+        questionId: q.id,
+        statement: q.statement,
+        conceptId: q.conceptId,
+        conceptName,
+        options: q.options,
+        selectedOptionId: selected,
+        correctOptionId: q.correctOptionId,
+        isCorrect,
+        explanation: q.explanation,
+      });
+    }
+
+    const conceptFeedback: ConceptResultFeedback[] = concepts
       .filter((concept) => conceptStats.has(concept.id))
       .map((concept) => {
         const stat = conceptStats.get(concept.id)!;
@@ -252,18 +377,12 @@ export class AssessmentService {
     const scorePercentage = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
     return {
-      passed,
       correctCount,
-      totalQuestions,
       scorePercentage,
-      passThreshold: ASSESSMENT_PASS_THRESHOLD,
-      moduleTitle: unlocked.title,
-      demonstratedConcepts,
-      conceptFeedback,
-      nextModule: nextUnlocked ? { id: nextUnlocked.moduleId, title: nextUnlocked.title } : null,
-      completedCount,
-      totalModules: updatedModules.length,
       questionFeedback,
+      reviewQuestions,
+      conceptFeedback,
+      demonstratedConcepts,
     };
   }
 

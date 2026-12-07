@@ -26,4 +26,12 @@ export class AssessmentController {
     );
     res.status(200).json(result);
   };
+
+  review = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const result = await this.assessmentService.reviewAssessment(
+      getAuthUserId(req),
+      String(req.params.moduleId),
+    );
+    res.status(200).json(result);
+  };
 }

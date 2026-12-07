@@ -172,24 +172,28 @@ export function KnowledgeGraph({
                         href={`/avaliacoes/${mod.moduleId}`}
                         onClick={() => onSelect?.(mod)}
                         aria-label={`Responder avaliação — ${ariaLabel}`}
-                        className="inline-flex items-center justify-center w-full rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 min-h-[34px] transition-colors"
+                        className="inline-flex items-center justify-center w-full rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 min-h-[34px] transition-colors focus-visible:outline focus-visible:outline-3 focus-visible:outline-brand-500"
                       >
                         Responder avaliação
+                      </Link>
+                    ) : isConcluded ? (
+                      <Link
+                        href={`/avaliacoes/${mod.moduleId}`}
+                        onClick={() => onSelect?.(mod)}
+                        aria-label={`Revisar avaliação — ${ariaLabel}`}
+                        className="inline-flex items-center justify-center w-full rounded-full bg-[#1B5E00] hover:bg-[#144700] text-white text-xs font-bold px-3 py-1.5 min-h-[34px] transition-colors focus-visible:outline focus-visible:outline-3 focus-visible:outline-brand-500"
+                      >
+                        Revisar avaliação
                       </Link>
                     ) : (
                       <button
                         type="button"
                         disabled
                         aria-disabled="true"
-                        aria-label={`${isConcluded ? 'Revisar avaliação' : 'Responder avaliação indisponível'} — ${ariaLabel}`}
-                        className={cn(
-                          'inline-flex items-center justify-center w-full rounded-full text-xs font-bold px-3 py-1.5 min-h-[34px] cursor-not-allowed',
-                          isConcluded
-                            ? 'bg-[#1B5E00] text-white'
-                            : 'bg-[#DDDAD0] text-gray-600',
-                        )}
+                        aria-label={`Responder avaliação indisponível — ${ariaLabel}`}
+                        className="inline-flex items-center justify-center w-full rounded-full text-xs font-bold px-3 py-1.5 min-h-[34px] cursor-not-allowed bg-[#DDDAD0] text-gray-600"
                       >
-                        {isConcluded ? 'Revisar avaliação' : 'Responder avaliação'}
+                        Responder avaliação
                       </button>
                     )}
                   </div>

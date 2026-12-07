@@ -14,6 +14,7 @@ export function createAssessmentRouter(controller: AssessmentController): Router
   router.get('/', controller.list);
   router.get('/:moduleId/start', validate({ params: moduleIdParamsSchema }), controller.start);
   router.post('/:moduleId/start', validate({ params: moduleIdParamsSchema }), controller.start);
+  router.get('/:moduleId/review', validate({ params: moduleIdParamsSchema }), controller.review);
   router.post(
     '/:moduleId/submit',
     validate({ params: moduleIdParamsSchema, body: submitAssessmentSchema }),
