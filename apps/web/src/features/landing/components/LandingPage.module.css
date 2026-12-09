@@ -1,0 +1,548 @@
+.landing {
+  --o: #ff7a00;
+  --b: #a84300;
+  --y: #ffcc00;
+  --ink: #262421;
+  --mut: #625d57;
+  --p: #f9f8f4;
+  --w: #fff;
+  --peach: #fff3e8;
+  --line: #d9d4ce;
+  --on: #fff;
+  --lock: #f9f8f4;
+  color-scheme: light;
+  min-height: 100vh;
+  font: 1rem/1.5 var(--font-space-grotesk), system-ui, sans-serif;
+  background: var(--p);
+  color: var(--ink);
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+
+.landing.hc {
+  --o: #ffcc00;
+  --b: #ffcc00;
+  --ink: #fff;
+  --mut: #fff;
+  --p: #000;
+  --w: #000;
+  --peach: #1c1c1c;
+  --line: #fff;
+  --on: #000;
+  --lock: #000;
+  color-scheme: dark;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 24px;
+}
+
+.landing a {
+  color: inherit;
+}
+
+.landing h1,
+.landing h2 {
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: inherit;
+  font-weight: 700;
+}
+
+.landing h1 {
+  font-size: clamp(2.4rem, 5vw, 3.5rem);
+}
+
+.landing h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  margin-bottom: 8px;
+}
+
+.landing h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  color: inherit;
+  font-weight: 700;
+}
+
+.mut {
+  color: var(--mut);
+  font-size: 1.1rem;
+  max-width: 56ch;
+}
+
+.landing :focus-visible {
+  outline: 3px solid var(--b);
+  outline-offset: 3px;
+}
+
+.header {
+  background: var(--w);
+  border-bottom: 1px solid var(--line);
+}
+
+.headerInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 99px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+
+.logoImg {
+  width: 156px;
+  height: auto;
+  display: block;
+}
+
+.hc .logoImg {
+  filter: brightness(0) invert(1);
+}
+
+.hc .landingLink:not(.btn) {
+  text-decoration: underline;
+}
+
+.nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navLink:hover {
+  text-decoration: underline;
+}
+
+.hc .navLink {
+  text-decoration: underline;
+}
+
+.btn,
+.sec {
+  display: inline-block;
+  font: 700 1.1rem var(--font-space-grotesk), system-ui, sans-serif;
+  border-radius: 99px;
+  padding: 11px 36px;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--o);
+  transition: opacity 0.15s ease;
+}
+
+.btn:hover,
+.sec:hover {
+  opacity: 0.92;
+}
+
+.btn {
+  background: var(--o);
+  color: var(--on);
+}
+
+.sec {
+  background: var(--w);
+  color: var(--b);
+  border-color: var(--b);
+  font-size: 1rem;
+  padding: 11px 22px;
+}
+
+.section {
+  padding: 72px 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.card {
+  background: var(--w);
+  border: 1px solid var(--line);
+  border-radius: 48px;
+  padding: 40px;
+}
+
+.poster {
+  position: relative;
+  overflow: hidden;
+  background: var(--o);
+  color: var(--on);
+  border-radius: 48px;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 64px;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.23;
+}
+
+.poster span {
+  position: relative;
+}
+
+.posterCircle {
+  position: absolute;
+  border-radius: 50%;
+  width: 131px;
+  height: 131px;
+  background: #a84300;
+  pointer-events: none;
+}
+
+.posterRing {
+  background: none;
+  border: 4px solid #a84300;
+}
+
+.hc .posterCircle {
+  display: none;
+}
+
+.heroLead {
+  margin: 16px 0 28px;
+}
+
+.quizTag {
+  font-size: 0.875rem;
+  color: var(--mut);
+}
+
+.quizTitle {
+  margin-top: 16px;
+}
+
+.quiz button {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font: 700 1rem/1.4 var(--font-space-grotesk), system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--w);
+  border: 1px solid var(--mut);
+  border-radius: 40px;
+  padding: 19px 16px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.quiz button i {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--mut);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 0.85rem;
+}
+
+.quiz button[aria-pressed='true'] {
+  background: var(--peach);
+  border: 2px solid var(--b);
+}
+
+.quiz button[aria-pressed='true'] i {
+  background: var(--b);
+  color: var(--on);
+}
+
+.feedback {
+  margin-top: 16px;
+  color: var(--mut);
+  min-height: 3em;
+}
+
+.tom {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tomimg {
+  width: 72px;
+  height: 85px;
+  object-fit: contain;
+  flex: none;
+}
+
+.bubble {
+  background: var(--peach);
+  border-radius: 28px;
+  padding: 14px 20px;
+}
+
+.chips {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.chips button {
+  font-size: 0.95rem;
+}
+
+.chips button[aria-pressed='true'] {
+  background: var(--peach);
+  border-width: 2px;
+}
+
+.reply {
+  margin-top: 20px;
+  min-height: 3em;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.two > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.two .btn,
+.two .y {
+  margin-top: auto;
+}
+
+.spec {
+  background: var(--o);
+  color: var(--on);
+  border-color: var(--o);
+}
+
+.y {
+  background: #ffcc00;
+  color: #262421;
+  border-color: #ffcc00;
+}
+
+.end {
+  text-align: center;
+}
+
+.end p {
+  margin: 0 auto 24px;
+}
+
+.footer {
+  padding: 32px 0;
+  background: var(--w);
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.o {
+  background: #ff7a00;
+  color: #fff;
+}
+
+.b {
+  background: #a84300;
+  color: #fff;
+}
+
+.o .mut,
+.b .mut {
+  color: inherit;
+}
+
+.o .card {
+  color: var(--ink);
+}
+
+.o .card.spec {
+  background: #a84300;
+  border-color: #a84300;
+  color: #fff;
+}
+
+.o :focus-visible,
+.b :focus-visible {
+  outline-color: #fff;
+}
+
+.o .card :focus-visible,
+.b .panel :focus-visible {
+  outline-color: var(--b);
+}
+
+.hc .o,
+.hc .o .card.spec {
+  background: #000;
+  color: #fff;
+}
+
+.hc .b {
+  background: #1c1c1c;
+}
+
+.hc .o .card.spec {
+  border-color: #fff;
+}
+
+.hc .spec .y {
+  background: #ffcc00;
+  color: #000;
+  border-color: #ffcc00;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  list-style: none;
+  padding: 48px 0 0;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.stepCircle {
+  border-radius: 50%;
+  background: #a84300;
+  margin-bottom: 20px;
+}
+
+.hc .stepCircle {
+  background: #ffcc00;
+}
+
+.map {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.path {
+  position: relative;
+  list-style: none;
+  padding: 0;
+}
+
+.path::before {
+  content: '';
+  position: absolute;
+  left: 31px;
+  top: 30px;
+  bottom: 30px;
+  border-left: 8px solid #ffcc00;
+}
+
+.path button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: 700 1.3rem var(--font-space-grotesk), system-ui, sans-serif;
+  text-align: left;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.path i {
+  flex: none;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #a84300;
+  border: 5px solid #ffcc00;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  color: #fff;
+}
+
+.path li:nth-child(even) {
+  margin-left: 48px;
+}
+
+.path button[aria-pressed='true'] i {
+  background: #fff;
+  color: #262421;
+}
+
+.panel {
+  background: var(--p);
+  color: var(--ink);
+  border-radius: 48px;
+  padding: 36px;
+  min-height: 300px;
+}
+
+.panel ul {
+  padding-left: 20px;
+  margin-top: 16px;
+  list-style: disc;
+}
+
+.panel li + li {
+  margin-top: 4px;
+}
+
+.hc .panel {
+  border: 2px solid #fff;
+}
+
+@media (max-width: 860px) {
+  .split,
+  .two,
+  .steps,
+  .map {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .card {
+    padding: 24px;
+    border-radius: 32px;
+  }
+
+  .poster {
+    min-height: 420px;
+    padding: 32px;
+  }
+
+  .path li:nth-child(even) {
+    margin-left: 24px;
+  }
+}

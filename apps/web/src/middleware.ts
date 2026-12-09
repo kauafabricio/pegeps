@@ -38,12 +38,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (pathname === '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = hasSessionCookie ? '/trilha' : '/cadastro';
-    return NextResponse.redirect(url);
-  }
-
   return NextResponse.next();
 }
 

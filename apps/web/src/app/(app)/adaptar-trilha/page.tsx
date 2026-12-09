@@ -89,7 +89,10 @@ export default function AdaptarTrilhaPage() {
       ) : (
         <div className="grid gap-5 md:grid-cols-2 items-stretch">
           {/* Specialist Card (orange, PDF page 10) */}
-          <Card className="bg-brand-500 text-white border-0 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <Card
+            id="especialista"
+            className="scroll-mt-20 bg-brand-500 text-white border-0 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden"
+          >
             <div
               aria-hidden="true"
               className="absolute -top-6 right-6 w-28 h-28 rounded-full border-4 border-brand-yellow/60 pointer-events-none"
@@ -140,7 +143,10 @@ export default function AdaptarTrilhaPage() {
           </Card>
 
           {/* AI Card (white, PDF page 10) */}
-          <Card className="p-6 sm:p-8 border border-brand-100 flex flex-col justify-between">
+          <Card
+            id="ia"
+            className="scroll-mt-20 p-6 sm:p-8 border border-brand-100 flex flex-col justify-between"
+          >
             <div>
               <div className="mb-4">
                 <Badge variant="orange">
@@ -165,7 +171,7 @@ export default function AdaptarTrilhaPage() {
                 >
                   <ClockIcon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    Você já adaptou sua trilha gratuitamente nos últimos {status?.cooldownDays ?? 15} dias.
+                    Você já adaptou sua trilha gratuitamente nos últimos {status?.cooldownDays ?? 7} dias.
                     {nextDate ? (
                       <>
                         {' '}

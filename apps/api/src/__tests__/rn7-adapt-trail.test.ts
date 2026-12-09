@@ -22,7 +22,7 @@ import {
 import { TrailService } from '../services/TrailService.js';
 import { clearTestDb, connectTestDb, disconnectTestDb } from './setup-db.js';
 
-describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha não consome)', () => {
+describe('RN7 — Adaptação de trilha com IA (cooldown 7d, validação, falha não consome)', () => {
   const userRepo = new UserRepository();
   const trailRepo = new TrailRepository();
   const moduleRepo = new ModuleRepository();
@@ -79,7 +79,7 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
     await progressRepo.markModuleCompleted(userId, mod1Id);
   });
 
-  it('falha da IA (ID inválido ou omissão de módulos) não consome o limite de 15 dias', async () => {
+  it('falha da IA (ID inválido ou omissão de módulos) não consome o limite de 7 dias', async () => {
     const failingAi: TrailAdapterAI = {
       adaptTrail: vi.fn().mockResolvedValue({
         title: 'Trilha inválida',
@@ -132,7 +132,7 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
     expect(await TrailAdaptationModel.countDocuments({ userId })).toBe(0);
   });
 
-  it('cria trilha customizada fixa com 5 módulos e justificativa por módulo, preserva concluídos e aplica cooldown de 15 dias', async () => {
+  it('cria trilha customizada fixa com 5 módulos e justificativa por módulo, preserva concluídos e aplica cooldown de 7 dias', async () => {
     const justificativaMod2 =
       'Você quer organizar entregas com o time, então Scrum te dá ritmo rápido.';
     const validAi: TrailAdapterAI = {
@@ -171,7 +171,9 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 15d, validação, falha
 
     const status = await service.getStatus(userId);
     expect(status.canAdapt).toBe(false);
+    expect(status.cooldownDays).toBe(7);
     expect(status.daysRemaining).toBeGreaterThan(0);
+    expect(status.daysRemaining).toBeLessThanOrEqual(7);
 
     await expect(service.adaptWithAi(userId, 'Nova tentativa imediata.')).rejects.toBeInstanceOf(
       TooManyRequestsError,

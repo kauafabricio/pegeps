@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { RegisterForm } from '@/features/auth/components/RegisterForm';
 import { LoginForm } from '@/features/auth/components/LoginForm';
 import { AuthGuard } from '@/components/layout/AuthGuard';
@@ -12,6 +13,13 @@ export default function CadastroPage() {
   const [mode, setMode] = useState<'register' | 'login'>('register');
   const [typedName, setTypedName] = useState('');
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('modo') === 'entrar') {
+      setMode('login');
+    }
+  }, []);
+
   const firstName = typedName.trim().split(/\s+/)[0];
 
   return (
@@ -20,7 +28,13 @@ export default function CadastroPage() {
         {/* Top Header */}
         <header className="bg-white border-b border-brand-100">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <PegepsWordmark />
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+              aria-label="Pegeps — ir para a página inicial"
+            >
+              <PegepsWordmark />
+            </Link>
             <div className="flex items-center gap-3">
               <span className="text-sm text-gray-600 hidden sm:inline">
                 {mode === 'register' ? 'Já tem conta?' : 'Ainda não tem conta?'}

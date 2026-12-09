@@ -3,6 +3,7 @@ import { type ElementType, type ReactNode } from 'react';
 
 interface CardProps {
   children: ReactNode;
+  id?: string;
   className?: string;
   as?: ElementType;
   type?: 'button' | 'submit' | 'reset';

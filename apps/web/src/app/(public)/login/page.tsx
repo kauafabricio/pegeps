@@ -14,7 +14,7 @@ export default function LoginPage() {
       if (user) {
         router.replace(user.onboardingStep === 'done' ? '/trilha' : '/diagnostico');
       } else {
-        router.replace('/cadastro');
+        router.replace('/cadastro?modo=entrar');
       }
     }
   }, [isLoading, user, router]);

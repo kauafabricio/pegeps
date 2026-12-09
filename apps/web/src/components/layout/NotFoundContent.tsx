@@ -14,7 +14,7 @@ export function NotFoundContent() {
   const { user } = useAuth();
   const router = useRouter();
 
-  let primaryHref = '/cadastro';
+  let primaryHref = '/';
   let primaryLabel = 'Ir para o início';
 
   if (user) {

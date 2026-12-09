@@ -57,7 +57,7 @@ export function Header() {
     <header className="sticky top-0 z-40 bg-white border-b border-brand-100">
       <div className="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link
-          href={user ? '/trilha' : '/cadastro'}
+          href={user ? '/trilha' : '/'}
           className="inline-flex items-center rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
           aria-label="Pegeps — ir para a página inicial"
         >
