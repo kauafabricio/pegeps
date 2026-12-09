@@ -113,7 +113,7 @@ Content-Type: application/json
   ]
 }
 
-### Adaptação — Status do cooldown (15 dias)
+### Adaptação — Status do cooldown (7 dias)
 GET {{baseUrl}}/trails/adapt/status
 
 ### Adaptação — Adaptar trilha com IA (RN7)

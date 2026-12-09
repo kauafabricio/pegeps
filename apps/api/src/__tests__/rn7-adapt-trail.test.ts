@@ -180,6 +180,57 @@ describe('RN7 — Adaptação de trilha com IA (cooldown 7d, validação, falha 
     );
   });
 
+  it('bloqueia nova adaptação antes de completar 7 dias e libera após exatamente 7 dias', async () => {
+    const validAi: TrailAdapterAI = {
+      adaptTrail: vi.fn().mockResolvedValue({
+        title: 'Trilha Ciclo 7 Dias',
+        description: 'Sequência adaptada para o momento atual da startup.',
+        modules: [
+          { moduleId: mod2Id, justificativa: 'Justificativa 2' },
+          { moduleId: mod3Id, justificativa: 'Justificativa 3' },
+          { moduleId: mod4Id, justificativa: 'Justificativa 4' },
+          { moduleId: mod5Id, justificativa: 'Justificativa 5' },
+        ],
+      }),
+    };
+
+    const service = new AdaptTrailService(
+      userRepo,
+      trailRepo,
+      moduleRepo,
+      progressRepo,
+      adaptationRepo,
+      validAi,
+    );
+
+    await service.adaptWithAi(userId, 'Primeira adaptação para testar janela de 7 dias.');
+
+    const sixDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
+    await TrailAdaptationModel.collection.updateOne({}, { $set: { createdAt: sixDaysAgo } });
+
+    const statusAt6Days = await service.getStatus(userId);
+    expect(statusAt6Days.canAdapt).toBe(false);
+    expect(statusAt6Days.cooldownDays).toBe(7);
+    expect(statusAt6Days.daysRemaining).toBe(1);
+
+    await expect(
+      service.adaptWithAi(userId, 'Tentativa após 6 dias deve continuar bloqueada.'),
+    ).rejects.toBeInstanceOf(TooManyRequestsError);
+
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000 - 1000);
+    await TrailAdaptationModel.collection.updateOne({}, { $set: { createdAt: sevenDaysAgo } });
+
+    const statusAt7Days = await service.getStatus(userId);
+    expect(statusAt7Days.canAdapt).toBe(true);
+    expect(statusAt7Days.daysRemaining).toBe(0);
+
+    const secondAdaptation = await service.adaptWithAi(
+      userId,
+      'Tentativa após 7 dias deve ser permitida normalmente.',
+    );
+    expect(secondAdaptation.trail.title).toBe('Trilha Ciclo 7 Dias');
+  });
+
   it('aplica fallback e loga erro quando justificativa vem vazia ou malformada sem interromper trilha', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
